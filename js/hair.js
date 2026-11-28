@@ -7,6 +7,8 @@
 //   knots   at a few spots on the outline hyphae cluster into a dense, bright knot; from it fans radiate
 //           outward, splitting again and again into finer, fainter hairs, so it gets sparser with
 //           distance (Knots and fans, How far they reach)
+//   spread  the colony keeps growing outward from the word, fans growing out of fans, ring after ring,
+//           until the page is covered, finer and fainter than the word (Spread over the page)
 //   web     long, faint loose threads tangle across the page between the letters (Loose threads)
 // The letters weave themselves first (left to right), then the fans unfurl, then the web drifts in.
 // Hairs that have finished growing are kept on a cached layer, so it stays smooth.
@@ -86,6 +88,36 @@ function createHairEngine(env, S, geo) {
     for (let k = 0; k < Math.round(edge.length * 0.015 * fluff); k++) {   // a scattering of lone fans
       const c = edge[(Math.random() * edge.length) | 0], dir = outward(c); if (dir === null) continue;
       fan(c.x, c.y, dir + p.random(-0.6, 0.6), f * (0.04 + 0.2 * reach) * p.random(0.5, 1.1), p.random(0.4, 0.7), p.random(0.25, 0.45), at + 2 + Math.random() * 3, 2 + Math.round(reach * 2));
+    }
+  }
+  // spread: the colony keeps growing outward from the word, fans growing out of fans, ring after ring,
+  // until the whole page is covered (Spread over the page). It is finer and fainter than the word,
+  // so the letters still lead.
+  const spread = S.spread ?? 0.75;
+  if (spread > 0) {
+    const C = Math.max(26, f * 0.2), cw = Math.ceil(W / C), ch = Math.ceil(H / C);
+    const dist = new Int16Array(cw * ch).fill(-1), from = new Int32Array(cw * ch).fill(-1), q = [];
+    for (const L of geo.letters) for (const c of L.cells) { const i = Math.min(ch - 1, (c.y / C) | 0) * cw + Math.min(cw - 1, (c.x / C) | 0); if (dist[i] < 0) { dist[i] = 0; q.push(i); } }
+    const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+    for (let h = 0; h < q.length; h++) {
+      const i = q[h], x = i % cw, y = (i / cw) | 0;
+      p.shuffle(N8, true);   // a random order makes the front ragged and organic
+      for (const [dx, dy] of N8) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= cw || Y >= ch) continue; const j = Y * cw + X; if (dist[j] < 0) { dist[j] = dist[i] + 1; from[j] = i; q.push(j); } }
+    }
+    let maxD = 1; for (const d of dist) maxD = Math.max(maxD, d);
+    const t0 = 2.6, ring = 0.32;
+    for (let j = 0; j < dist.length; j++) {
+      if (dist[j] <= 0 || Math.random() > 0.5 + 0.5 * spread) continue;
+      const i = from[j], ox = (i % cw + 0.5) * C + p.random(-C / 3, C / 3), oy = (((i / cw) | 0) + 0.5) * C + p.random(-C / 3, C / 3);
+      const tx = (j % cw + 0.5) * C + p.random(-C / 3, C / 3), ty = (((j / cw) | 0) + 0.5) * C + p.random(-C / 3, C / 3);
+      const k = dist[j] / maxD, born = t0 + dist[j] * ring * p.random(0.8, 1.3), ang = Math.atan2(ty - oy, tx - ox);
+      const n = 1 + (Math.random() < spread * 0.6 ? 1 : 0);
+      for (let m = 0; m < n; m++) fan(ox, oy, ang + p.random(-0.35, 0.35), Math.hypot(tx - ox, ty - oy) * p.random(1.1, 1.9), p.random(0.45, 0.75), (0.34 - 0.14 * k) * p.random(0.8, 1.15), born + m * 0.15, 2 + (Math.random() < spread ? 1 : 0));
+      // now and then a knot forms out on the page too: a dense tuft with a spray of fans
+      if (Math.random() < 0.035 * (0.4 + fluff)) {
+        for (let m = 0; m < 16; m++) { const a = Math.random() * 6.283; fan(tx, ty, a, f * p.random(0.02, 0.06), p.random(0.5, 0.9), 0.5, born + Math.random() * 0.4, 0); }
+        for (let m = 0; m < 8; m++) fan(tx, ty, ang + p.random(-1.4, 1.4), C * p.random(1.2, 2.4), p.random(0.6, 1), 0.45, born + 0.3, 3);
+      }
     }
   }
   // loose threads across the page
