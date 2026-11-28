@@ -115,33 +115,46 @@ function createHairEngine(env, S, geo) {
   const waves = spread > 0 ? [makeWave(2.4)] : [];
   let nextWave = 2.4 + PERIOD;
 
-  // ---- signals: a glowing pulse travelling along the hairs, hopping to the next fan at each end ----
-  let pulses = [], lastSignal = 0, lastHover = -9;
+  // ---- what travels through the web ----
+  // food: strings of tiny nutrient granules flowing slowly along a route from the far web back to the word
+  // messages: a brightening that runs along the threads out from the word, splitting at every fork
+  let flows = [], fronts = [], glow = [], lastFood = 0, lastMsg = 0, lastHover = -9;
   const grown = (h) => env.t >= h.born + h.dur;
-  function launch(hair, dir) {
-    if (!hair || !grown(hair)) return;
-    pulses.push({ hair, pos: dir > 0 ? 0 : hair.pts.length - 1, dir, speed: 55 + Math.random() * 45, hops: 0, trail: [] });
+  function route(h) {   // from this hair back to the word: its points, then its parent's, and so on
+    const pts = []; let n = h, k = 0;
+    while (n && k++ < 80) { for (let i = n.pts.length - 1; i >= 0; i -= 2) pts.push(n.pts[i]); n = n.parent; }
+    return pts;
   }
-  function randomHair(near) {
-    for (let k = 0; k < 40; k++) {
+  function randomHair(near, leaf) {
+    for (let k = 0; k < 60; k++) {
       const w = waves[(Math.random() * waves.length) | 0]; if (!w) return null;
       const h = w.hairs[(Math.random() * w.hairs.length) | 0];
-      if (!h || !grown(h)) continue;
+      if (!h || !grown(h) || (leaf && h.kids.length)) continue;
       if (near) { const q = h.pts[(h.pts.length / 2) | 0]; if (Math.hypot(q[0] - near.x, q[1] - near.y) > near.r) continue; }
       return h;
     }
     return null;
   }
-  function stepPulses(dt) {
-    pulses = pulses.filter((pl) => {
-      pl.pos += pl.dir * (pl.speed * dt) / STEP;
-      const i = Math.round(pl.pos);
-      if (i >= 0 && i < pl.hair.pts.length) { pl.trail.push(pl.hair.pts[i]); if (pl.trail.length > 14) pl.trail.shift(); return true; }
-      // reached the end of this hair: hop on (outward to a child, inward to the parent)
-      const ks = pl.hair.kids.filter(grown), next = pl.dir > 0 ? ks[(Math.random() * ks.length) | 0] : pl.hair.parent;
-      if (!next || ++pl.hops > 60) return false;
-      pl.hair = next; pl.pos = pl.dir > 0 ? 0 : next.pts.length - 1; return true;
+  function sendFood(h) {
+    if (!h) return; const pts = route(h); if (pts.length < 20) return;
+    flows.push({ pts, pos: 0, speed: 0.9 + Math.random() * 0.6, n: 4 + ((Math.random() * 5) | 0), gap: 3 + Math.random() * 2 });
+  }
+  function sendMessage(h, budget) { if (h && grown(h)) fronts.push({ hair: h, pos: 0, budget: budget ?? 40 }); }
+  function stepTravel(dt) {
+    for (const fl of flows) fl.pos += fl.speed * dt * 14;
+    flows = flows.filter((fl) => fl.pos - fl.n * fl.gap < fl.pts.length);
+    const born = [];
+    fronts = fronts.filter((fr) => {
+      fr.pos += dt * 190 / STEP;
+      if (fr.pos < fr.hair.pts.length + 10) return true;
+      // reached a fork: the thread it crossed keeps a brief afterglow, and the message splits into every grown branch
+      glow.push({ hair: fr.hair, t: env.t });
+      const ks = fr.hair.kids.filter(grown);
+      if (fr.budget > 0) for (const k of ks.slice(0, Math.max(1, Math.min(ks.length, fr.budget)))) born.push({ hair: k, pos: 0, budget: Math.floor((fr.budget - 1) / Math.max(1, ks.length)) + 1 });
+      return false;
     });
+    fronts.push(...born.slice(0, Math.max(0, 600 - fronts.length)));
+    glow = glow.filter((g) => env.t - g.t < 1.6);
   }
 
   // ---- drawing ----
@@ -171,20 +184,16 @@ function createHairEngine(env, S, geo) {
     step(dt) {
       if (spread > 0 && env.t >= nextWave) { waves.push(makeWave(env.t)); nextWave += PERIOD; }
       for (let k = waves.length - 1; k >= 0; k--) if (waveAlpha(waves[k]) <= 0) waves.splice(k, 1);
-      // signals: mostly outward from the word, some coming back toward it
-      const rate = signals * 14;
-      if (rate > 0 && env.t > 4 && env.t - lastSignal > 1 / rate) {
-        lastSignal = env.t;
-        const w = waves[(Math.random() * waves.length) | 0];
-        if (w && Math.random() < 0.65) launch(w.roots[(Math.random() * w.roots.length) | 0], 1);
-        else launch(randomHair(null), -1);
+      if (signals > 0 && env.t > 4) {
+        if (env.t - lastFood > 1 / (signals * 6)) { lastFood = env.t; sendFood(randomHair(null, true)); }
+        if (env.t - lastMsg > 1 / (signals * 0.9)) { lastMsg = env.t; const w = waves[(Math.random() * waves.length) | 0]; if (w) sendMessage(w.roots[(Math.random() * w.roots.length) | 0], 50); }
       }
-      if (env.pointer.active && !env.pointer.down && env.t - lastHover > 0.35) { lastHover = env.t; for (let k = 0; k < 2; k++) { const h = randomHair({ x: env.pointer.x, y: env.pointer.y, r: C * 2 }); launch(h, Math.random() < 0.5 ? 1 : -1); } }
-      stepPulses(dt);
+      if (env.pointer.active && !env.pointer.down && env.t - lastHover > 0.5) { lastHover = env.t; sendMessage(randomHair({ x: env.pointer.x, y: env.pointer.y, r: C * 2 }), 25); }
+      stepTravel(dt);
     },
-    pointerDown(x, y) { for (let k = 0; k < 30; k++) launch(randomHair({ x, y, r: C * 3 }), Math.random() < 0.6 ? 1 : -1); },
+    pointerDown(x, y) { for (let k = 0; k < 6; k++) sendMessage(randomHair({ x, y, r: C * 2.5 }), 60); for (let k = 0; k < 8; k++) sendFood(randomHair({ x, y, r: C * 4 }, true)); },
     command() {},
-    status() { return env.t < 2.5 ? "the letters are weaving themselves from hair" : `alive · ${pulses.length} signals in the web · hover or click to send more`; },
+    status() { return env.t < 2.5 ? "the letters are weaving themselves from hair" : `alive · food flowing to the word · ${fronts.length ? "a message is spreading" : "listening"} · hover or click to send a message`; },
     render(ctx, screen, ink) {
       const wt = S.weight ?? 1;
       ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = ink; ctx.fillStyle = ink;
@@ -195,14 +204,26 @@ function createHairEngine(env, S, geo) {
       }
       for (const w of waves) drawSet(ctx, w, ink, wt, waveAlpha(w));
       drawSet(ctx, wordSet, ink, wt, 1);
-      // signals: a soft halo, a fading trail and a bright head
-      for (const pl of pulses) {
-        const tr = pl.trail; if (!tr.length) continue;
-        for (let k = 1; k < tr.length; k++) { ctx.globalAlpha = (k / tr.length) * 0.85; ctx.lineWidth = 1.6 * wt; ctx.beginPath(); ctx.moveTo(tr[k - 1][0], tr[k - 1][1]); ctx.lineTo(tr[k][0], tr[k][1]); ctx.stroke(); }
-        const hd = tr[tr.length - 1];
-        ctx.globalAlpha = 0.12; ctx.beginPath(); ctx.arc(hd[0], hd[1], 9, 0, 6.283); ctx.fill();
-        ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(hd[0], hd[1], 4, 0, 6.283); ctx.fill();
-        ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(hd[0], hd[1], 1.8, 0, 6.283); ctx.fill();
+      // messages: the thread itself brightens as the message runs along it
+      for (const g of glow) {
+        const k = 1 - (env.t - g.t) / 1.6, pts = g.hair.pts;
+        ctx.globalAlpha = 0.55 * k * k; ctx.lineWidth = 1.1 * wt;
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
+      }
+      ctx.lineWidth = 1.6 * wt;
+      for (const fr of fronts) {
+        const pts = fr.hair.pts, e = Math.min(pts.length - 1, Math.floor(fr.pos)), b = 0;
+        if (e - b < 1) continue;
+        for (let k = b + 1; k <= e; k++) { ctx.globalAlpha = (0.35 + 0.6 * ((k - b) / (e - b))) * Math.min(1, (pts.length + 10 - fr.pos) / 10 + 0.3); ctx.beginPath(); ctx.moveTo(pts[k - 1][0], pts[k - 1][1]); ctx.lineTo(pts[k][0], pts[k][1]); ctx.stroke(); }
+      }
+      // food: tiny granules in a string, moving steadily toward the word
+      for (const fl of flows) {
+        const L = fl.pts.length;
+        for (let k = 0; k < fl.n; k++) {
+          const at = fl.pos - k * fl.gap, i0 = Math.floor(at); if (i0 < 0 || i0 >= L) continue;
+          const q = fl.pts[i0], edge = Math.min(1, at / 6, (L - at) / 6);
+          ctx.globalAlpha = 0.75 * edge; ctx.beginPath(); ctx.arc(q[0], q[1], 1.15 * wt, 0, 6.283); ctx.fill();
+        }
       }
       ctx.globalAlpha = 1;
     },

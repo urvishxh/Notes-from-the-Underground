@@ -30,7 +30,7 @@
         { type: "range", key: "spread", label: "Spread over the page", min: 0, max: 1, step: 0.01, fmt: (v) => (v < 0.02 ? "off" : pct(v)), regrow: true, when: (S) => S.structure === "hair" },
         { type: "range", key: "visibility", label: "Word in the web (faint ↔ clear)", min: 0, max: 1, step: 0.01, fmt: pct, regrow: true, when: (S) => S.structure === "emerge" },
         { type: "range", key: "density", label: "Density", min: 0, max: 1, step: 0.01, fmt: pct, regrow: true, when: (S) => S.structure !== "roped" },
-        { type: "note", text: "The web keeps growing out of the word and signals travel through it. Hover to send signals from the pointer; click to send a burst.", when: (S) => S.structure === "hair" },
+        { type: "note", text: "The web keeps growing out of the word. Food flows along the threads to the word; messages light the threads as they spread. Hover to send a message; click to send several.", when: (S) => S.structure === "hair" },
         { type: "range", key: "signals", label: "Signals through the web", min: 0, max: 1, step: 0.01, fmt: (v) => (v < 0.02 ? "none" : pct(v)), regrow: true, when: (S) => S.structure === "emerge" || S.structure === "hair" },
         { type: "range", key: "spill", label: "Spill past the outline", min: 0, max: 1, step: 0.01, fmt: (v) => (v < 0.03 ? "bound" : pct(v)), regrow: true, when: (S) => S.structure === "woven" },
         { type: "range", key: "cords", label: "Cords (thick routes)", min: 0, max: 1, step: 0.01, fmt: pct, regrow: true, when: (S) => S.structure === "woven" },
