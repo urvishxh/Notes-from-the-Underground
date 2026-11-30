@@ -14,7 +14,7 @@
     type: {
       name: "Type",
       about: "Type a word and watch mycelium grow through it. Emerge writes the word, lets a web overtake the page and keeps it alive with signals; the other structures shape the letters themselves.",
-      defaults: { text: "mycelium", font: "Space Grotesk", fontWeight: 700, size: 0.85, tracking: 0, structure: "hair", visibility: 0.3, signals: 0.6, web: 0.3, spread: 0.75, breathe: true, flutter: true, droplets: true, fusion: true, spill: 0.25, density: 0.7, branching: 0.5, wander: 0.35, cords: 0.5, weight: 1, variation: 0.5, counters: true, guide: false, brush: 18, fluff: 0.4, strands: 3, twist: 0.5, explore: 0.5, reach: 0.5, taper: 0.5, connect: 0.6, spores: 14, gather: 0.6, page: 0.5, contrast: 0.7, swell: 0, growth: "designed", scent: 0.35, ageing: 0.35, rivals: false },
+      defaults: { text: "mycelium", font: "Space Grotesk", fontWeight: 700, size: 0.85, tracking: 0, structure: "hair", visibility: 0.3, signals: 0.6, web: 0.3, spread: 0.75, breathe: true, flutter: true, intricacy: 0.5, activity: 0.5, explore: true, droplets: true, fusion: true, spill: 0.25, density: 0.7, branching: 0.5, wander: 0.35, cords: 0.5, weight: 1, variation: 0.5, counters: true, guide: false, brush: 18, fluff: 0.4, strands: 3, twist: 0.5, explore: 0.5, reach: 0.5, taper: 0.5, connect: 0.6, spores: 14, gather: 0.6, page: 0.5, contrast: 0.7, swell: 0, growth: "designed", scent: 0.35, ageing: 0.35, rivals: false },
       controls: [
         { type: "button", label: "Grow again", cmd: "regrow", primary: true, hint: "Same settings, a new growth" },
         { type: "section", label: "Word" },
@@ -24,7 +24,12 @@
         { type: "range", key: "size", label: "Size", min: 0.3, max: 1, step: 0.01, fmt: pct, regrow: true },
         { type: "range", key: "tracking", label: "Letter spacing", min: -0.1, max: 0.8, step: 0.01, fmt: (v) => (v >= 0 ? "+" : "") + Math.round(v * 100) + "%", regrow: true },
         { type: "section", label: "Growth" },
-        { type: "select", key: "structure", label: "Structure", options: [["hair", "Hair: letters of fine hyphae, fanning out"], ["emerge", "Emerge: the word is overtaken by a web"], ["woven", "Woven: a culture fills each letter"], ["outgrowth", "Outgrowth: grows out of the letters"], ["roped", "Roped: cords trace each stroke"], ["overtake", "Overtake: grows into the word, then the page"]], regrow: true },
+        { type: "select", key: "structure", label: "Structure", options: [["hair", "Hair: letters of fine hyphae, fanning out"], ["signal", "Hidden network: revealed by your hand (from Biotype)"], ["emerge", "Emerge: the word is overtaken by a web"], ["woven", "Woven: a culture fills each letter"], ["outgrowth", "Outgrowth: grows out of the letters"], ["roped", "Roped: cords trace each stroke"], ["overtake", "Overtake: grows into the word, then the page"]], regrow: true },
+        { type: "range", key: "intricacy", label: "Intricacy of the network", min: 0, max: 1, step: 0.01, fmt: pct, regrow: true, when: (S) => S.structure === "signal" },
+        { type: "range", key: "reveal", label: "Reveal size", min: 0, max: 1, step: 0.01, fmt: pct, regrow: true, when: (S) => S.structure === "signal" },
+        { type: "range", key: "activity", label: "Activity (signals)", min: 0, max: 1, step: 0.01, fmt: pct, regrow: true, when: (S) => S.structure === "signal" },
+        { type: "toggle", key: "explore", label: "Explore on its own when nobody touches it", regrow: true, when: (S) => S.structure === "signal" },
+        { type: "note", text: "The letters are wired together by a hidden network. Hover to bring it to the surface; signals keep travelling through it. Click to send a burst.", when: (S) => S.structure === "signal" },
         { type: "range", key: "fluff", label: "Knots and fans", min: 0, max: 1, step: 0.01, fmt: pct, regrow: true, when: (S) => S.structure === "hair" },
         { type: "range", key: "reach", label: "How far they reach", min: 0, max: 1, step: 0.01, fmt: pct, regrow: true, when: (S) => S.structure === "hair" },
         { type: "range", key: "spread", label: "Spread over the page", min: 0, max: 1, step: 0.01, fmt: (v) => (v < 0.02 ? "off" : pct(v)), regrow: true, when: (S) => S.structure === "hair" },
@@ -59,7 +64,7 @@
         { type: "note", text: "Click the canvas to add food: it joins the nearest cord.", when: (S) => S.structure === "roped" },
         { type: "note", text: "Click or drag on the canvas to drop more spores.", when: (S) => S.structure === "overtake" },
       ],
-      create: (env, S) => (S.structure === "hair" ? createHairEngine(env, S, env.geo) : S.structure === "emerge" ? createEmergeEngine(env, S, env.geo) : S.structure === "roped" ? createPathsEngine(env, S, { word: env.geo }) : S.structure === "overtake" ? createOvertakeEngine(env, S, env.geo) : createWovenEngine(env, S, env.geo)),
+      create: (env, S) => (S.structure === "signal" ? createSignalEngine(env, S, env.geo) : S.structure === "hair" ? createHairEngine(env, S, env.geo) : S.structure === "emerge" ? createEmergeEngine(env, S, env.geo) : S.structure === "roped" ? createPathsEngine(env, S, { word: env.geo }) : S.structure === "overtake" ? createOvertakeEngine(env, S, env.geo) : createWovenEngine(env, S, env.geo)),
     },
     network: {
       name: "Network",
@@ -147,9 +152,24 @@
     const area = $("#stage").getBoundingClientRect();
     const aw = Math.max(200, area.width - 32), ah = Math.max(200, area.height - 32);
     let W = aw, H = ah;
-    const ratio = { a4: 297 / 210, a4l: 210 / 297, square: 1 }[format];
+    const ratio = { a4: 297 / 210, a4l: 210 / 297, square: 1, wide: 9 / 16 }[format];
     if (ratio) { W = Math.min(aw, ah / ratio); H = W * ratio; }
     return { W: Math.round(Math.min(W, 1800)), H: Math.round(Math.min(H, 1800)) };
+  }
+
+  // ---------- microscope: a lens over any mode ----------
+  const micro = { on: false, focus: "c", Z: 8, cx: 0, cy: 0 };
+  const lens = (ctx) => (micro.on ? microscopeCtx(ctx, { cx: micro.cx, cy: micro.cy, Z: micro.Z, W: env.W, H: env.H, bg: THEMES[theme].bg }) : ctx);
+  function focusPoint() {
+    const L = env.geo && micro.focus !== "c" ? env.geo.letters[+micro.focus] : null;
+    if (L) { micro.cx = (L.minx + L.maxx) / 2; micro.cy = (L.miny + L.maxy) / 2; } else { micro.cx = env.W / 2; micro.cy = env.H / 2; }
+  }
+  function focusOptions() {
+    const sel = $("#mic-focus"), keep = micro.focus; sel.innerHTML = "";
+    const add = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); };
+    add("c", "The centre");
+    if (env.geo) env.geo.letters.forEach((L, i) => add(String(i), `Letter ${i + 1} · “${L.ch}”`));
+    sel.value = [...sel.options].some((o) => o.value === keep) ? keep : "c"; micro.focus = sel.value; focusPoint();
   }
 
   // ---------- (re)start the current tab ----------
@@ -162,6 +182,7 @@
       env.geo = buildGeometry({ W: env.W, H: env.H, text: S.text, family: S.font, weight: S.fontWeight, size: S.size, tracking: S.tracking || 0 });
     } else env.geo = null;
     engine = T.create(env, S);
+    focusOptions();
     updateTrace();
   }
   let regrowT;
@@ -183,7 +204,7 @@
       env.dt = dt; env.t += dt;
       if (engine && dt > 0) engine.step(dt);
       p.background(THEMES[theme].bg);
-      if (engine) engine.render(p.drawingContext, true, THEMES[theme].ink);
+      if (engine) engine.render(lens(p.drawingContext), !micro.on, THEMES[theme].ink);
       if (p.millis() - lastStatus > 250) {
         lastStatus = p.millis();
         const s = Math.floor(env.t);
@@ -202,15 +223,28 @@
 
   // ---------- pointer ----------
   function bindPointer(el) {
-    const pos = (e) => { const r = el.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * env.W, y: ((e.clientY - r.top) / r.height) * env.H }; };
+    const screenPos = (e) => { const r = el.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * env.W, y: ((e.clientY - r.top) / r.height) * env.H }; };
+    // under the microscope, the pointer is translated back to page coordinates
+    const pos = (e) => { const q = screenPos(e); return micro.on ? { x: (q.x - env.W / 2) / micro.Z + micro.cx, y: (q.y - env.H / 2) / micro.Z + micro.cy } : q; };
+    let pan = null;
     el.addEventListener("pointerdown", (e) => {
       const q = pos(e); env.pointer.down = true; el.setPointerCapture(e.pointerId);
+      if (micro.on) { const s = screenPos(e); pan = { x: s.x, y: s.y, cx: micro.cx, cy: micro.cy, moved: false }; return; }
       if (engine && engine.pointerDown) engine.pointerDown(q.x, q.y);
     });
     el.addEventListener("pointermove", (e) => {
       const q = pos(e); env.pointer.x = q.x; env.pointer.y = q.y; env.pointer.active = true;
+      if (pan && env.pointer.down) { const s = screenPos(e); micro.cx = pan.cx - (s.x - pan.x) / micro.Z; micro.cy = pan.cy - (s.y - pan.y) / micro.Z; if (Math.hypot(s.x - pan.x, s.y - pan.y) > 4) pan.moved = true; return; }
       if (env.pointer.down && engine && engine.pointerDrag) engine.pointerDrag(q.x, q.y);
     });
+    el.addEventListener("pointerup", (e) => { if (pan && !pan.moved && engine && engine.pointerDown) { const q = pos(e); engine.pointerDown(q.x, q.y); } pan = null; });
+    el.addEventListener("wheel", (e) => {
+      if (!micro.on) return; e.preventDefault();
+      const s = screenPos(e), before = pos(e);
+      micro.Z = Math.max(2, Math.min(40, micro.Z * Math.exp(-e.deltaY * 0.0015)));
+      micro.cx = before.x - (s.x - env.W / 2) / micro.Z; micro.cy = before.y - (s.y - env.H / 2) / micro.Z;
+      $("#mic-z").value = micro.Z; $("#mic-z-out").textContent = Math.round(micro.Z) + "×";
+    }, { passive: false });
     const up = () => { env.pointer.down = false; if (engine && engine.pointerUp) engine.pointerUp(); };
     el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
     el.addEventListener("pointerleave", () => { env.pointer.active = false; });
@@ -349,6 +383,9 @@
       setTimeout(resize, 30);
     });
     $("#png").addEventListener("click", exportPNG);
+    $("#mic-on").addEventListener("change", (e) => { micro.on = e.target.checked; focusPoint(); });
+    $("#mic-focus").addEventListener("change", (e) => { micro.focus = e.target.value; focusPoint(); });
+    $("#mic-z").addEventListener("input", (e) => { micro.Z = +e.target.value; $("#mic-z-out").textContent = micro.Z + "×"; });
     $("#rec").addEventListener("click", () => (rec ? stopClip() : recordClip()));
     $("#svg").addEventListener("click", exportSVG);
     document.addEventListener("keydown", (e) => {
@@ -372,36 +409,41 @@
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     note.textContent = "Saved " + name + ".";
   }
-  const fileBase = () => "mycelium-lab-" + tab + (tab === "type" ? "-" + (settings.type.text.trim() || "word").replace(/\s+/g, "-").toLowerCase() : "");
+  const fileBase = () => "mycelium-lab-" + tab + (tab === "type" ? "-" + (settings.type.text.trim() || "word").replace(/\s+/g, "-").toLowerCase() : "") + (micro.on ? "-microscope-" + Math.round(micro.Z) + "x" : "");
   function exportPNG() {
     if (!engine) return;
     const k = Math.max(1, Math.min(4, 6000 / Math.max(env.W, env.H)));
     const c = document.createElement("canvas"); c.width = Math.round(env.W * k); c.height = Math.round(env.H * k);
     const ctx = c.getContext("2d"); ctx.scale(k, k);
     ctx.fillStyle = THEMES[theme].bg; ctx.fillRect(0, 0, env.W, env.H);
-    engine.render(ctx, false, THEMES[theme].ink);
+    engine.render(lens(ctx), false, THEMES[theme].ink);
     c.toBlob((b) => download(fileBase() + ".png", b), "image/png");
   }
   // ---------- video clips: the live canvas recorded as it grows ----------
   let rec = null;
-  function pickType() {
-    const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+  function pickType(k4) {
+    const types = [...(k4 ? ["video/mp4;codecs=avc1.640033", "video/mp4;codecs=avc1.4d0033"] : []), "video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
     return types.find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
   }
   async function recordClip() {
     const canvas = $("#canvas-host canvas"), note = $("#rec-note"), btn = $("#rec");
     if (!canvas || !canvas.captureStream || !window.MediaRecorder) { note.textContent = "This browser can't record video. Try Chrome, Edge, Firefox or Safari 14.1+."; return; }
-    const secs = +$("#clip-len").value, type = pickType(), ext = type.startsWith("video/mp4") ? "mp4" : "webm";
+    const q = $("#clip-q").value, k4 = q === "4k";
+    if (k4 && format !== "wide") { format = "wide"; $("#format").value = "wide"; resize(); }
+    const secs = +$("#clip-len").value, type = pickType(k4), ext = type.startsWith("video/mp4") ? "mp4" : "webm";
     if ($("#clip-from").value === "new") await build();
+    // 4K: the canvas is drawn at 3840 pixels wide while recording (shown at its usual size on screen)
+    if (k4) env.p.pixelDensity(3840 / env.W);
     if (paused) $("#pause").click();
-    const stream = canvas.captureStream(30);
+    const stream = $("#canvas-host canvas").captureStream(30);
     let mr;
-    try { mr = new MediaRecorder(stream, { mimeType: type || undefined, videoBitsPerSecond: +$("#clip-q").value * 1e6 }); }
+    try { mr = new MediaRecorder(stream, { mimeType: type || undefined, videoBitsPerSecond: k4 ? 45e6 : +q * 1e6 }); }
     catch (e) { note.textContent = "Recording couldn't start in this browser."; return; }
     const chunks = [];
     mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     mr.onstop = () => {
       clearInterval(rec.timer); rec = null; stream.getTracks().forEach((t) => t.stop());
+      if (k4) env.p.pixelDensity(Math.min(2, window.devicePixelRatio || 1));
       btn.classList.remove("recording"); btn.textContent = "Record clip";
       const blob = new Blob(chunks, { type: (type || "video/webm").split(";")[0] });
       note.textContent = `Clip ready (${(blob.size / 1e6).toFixed(1)} MB).`;
@@ -414,14 +456,14 @@
       if (left <= 0) stopClip();
     }, 200) };
     btn.classList.add("recording"); btn.textContent = `Recording… ${secs} s (click to stop)`;
-    note.textContent = "Recording the canvas. Keep this tab open and visible.";
+    note.textContent = k4 ? "Recording in 4K. This is heavy: keep this tab open and visible, and close other apps if it stutters." : "Recording the canvas. Keep this tab open and visible.";
     mr.start(500);
   }
   function stopClip() { if (rec && rec.mr.state !== "inactive") rec.mr.stop(); }
   function exportSVG() {
     if (!engine) return;
     const rec = svgRecorder(env.W, env.H);
-    engine.render(rec, false, THEMES[theme].ink);
+    engine.render(lens(rec), false, THEMES[theme].ink);
     download(fileBase() + ".svg", new Blob([rec.toString(THEMES[theme].bg)], { type: "image/svg+xml" }));
   }
 

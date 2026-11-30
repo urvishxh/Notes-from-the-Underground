@@ -7,6 +7,7 @@ Plain HTML + JavaScript, no build step. p5.js 1.9.4 (instance mode) runs the can
 
 - **Type**: type a word (up to 4 lines), pick a font or upload your own.
   - *Hair* (default): letters woven from fine, translucent hyphae (a soft, luminous word), with knots on the outlines that fan out and thin. The web never stops: wave after wave of fans grows out of the letters and ripples across the whole page, each fan growing from the one before; older waves fade as new ones arrive. Messages travel through the web: the threads themselves brighten as a message runs out from the word, splitting into every branch at each fork, with a brief afterglow. **Knots and fans**, **How far they reach**, **Spread over the page**, **Signals through the web**, **Density**, **Curviness**. Hover sends a message from the pointer; click sends several. Signs of life, each switchable: **Breathing** (bands of light roll outward from the word) and **Flutter** (the finest tips sway).
+  - *Hidden network* (from Biotype Lab): the letters are wired together by an invisible fungal network that sways gently; signals travel through it constantly, hopping and splitting. Hovering brings the network to the surface around your hand, and it sinks back slowly; with no pointer an unseen hand drifts over the word (for recordings). **Intricacy**, **Reveal size**, **Activity**, **Explore on its own**. Click to send a burst.
   - *Emerge*: the word writes itself (threads sprout inside each letter, left to right), then threads burst from every letter's edge and overtake the page in seconds; the word eases back to a faint presence in the web (**Word in the web**), and the web stays alive: signals stream through it toward the word (**Signals through the web**), hovering sends a wave, clicking sends a burst. Grown threads are kept on cached layers so it stays smooth.
   - *Woven*: a lab culture fills each letter. **Spill** lets threads cross the outline (0 = bound); counters can be kept open so the word reads. The culture keeps finding unreached parts of the letters and grows into them, so no gaps are left. **Drag on the canvas** to paint fresh ground: the network grows into it from its nearest threads. **Fill gaps now** forces a pass.
   - *Outgrowth*: the letters are packed dark with mycelium and threads grow out of their edges, thinning and spreading as they go. **How far it grows out** and **Thinning** shape the halo.
@@ -29,6 +30,8 @@ Fonts: Google Fonts (incl. Roboto, Roboto Condensed, Roboto Mono), Satoshi from 
 Controls are kept to the ones that change the form: each structure shows only its own few sliders.
 Canvas: Fit screen, A4 portrait or landscape, or Square; ink on paper or light on dark; speed; pause. **Save PNG** (high resolution) and **Save SVG** (vector lines).
 **Record a clip**: 5, 10, 15 or 30 seconds of the live canvas as a video (MP4 where the browser supports it, otherwise WebM), starting from a new growth or from where it is now. The Speed setting turns it into a time-lapse.
+**Microscope** (Canvas panel): look at any mode through a lens, 2× to 40×, focused on a chosen letter. Threads are redrawn as real hyphae, translucent tubes with walls and septa. Drag to move, scroll to zoom; PNG, SVG and clips save the magnified view.
+**16:9** format and **4K** clips (3840 × 2160): choosing 4K switches the canvas to 16:9 and draws it at 4K while recording. Heavy: smoothness depends on the computer.
 Keys: Space pause · N new growth · H hide controls · R record a clip.
 
 ## Files
@@ -47,6 +50,8 @@ Keys: Space pause · N new growth · H hide controls · R record a clip.
 | `js/hypha.js` | How a tip turns (smooth arcs) |
 | `js/network.js` | Network |
 | `js/text.js` | Text |
+| `js/signal.js` | Type · Hidden network |
+| `js/microscope.js` | Microscope lens |
 | `js/svg.js` | Records the drawing as SVG |
 | `lib/p5.min.js` | p5.js 1.9.4 |
 

@@ -93,18 +93,23 @@ select option { background: var(--panel); color: var(--ink); }
     <h3>Canvas</h3>
     <div class="canvas-box">
       <div class="row">
-        <div class="field"><label for="format">Format</label><select id="format"><option value="fit">Fit screen</option><option value="a4">A4 portrait</option><option value="a4l">A4 landscape</option><option value="square">Square</option></select></div>
+        <div class="field"><label for="format">Format</label><select id="format"><option value="fit">Fit screen</option><option value="a4">A4 portrait</option><option value="a4l">A4 landscape</option><option value="square">Square</option><option value="wide">16:9 (video)</option></select></div>
         <div class="field"><label for="theme">Colour</label><select id="theme"><option value="paper">Ink on paper</option><option value="night">Light on dark</option></select></div>
       </div>
       <div class="field"><label for="speed">Speed</label><div class="range"><input id="speed" type="range" min="0.25" max="4" step="0.25" value="1"><output id="speed-out">1.0×</output></div></div>
       <button type="button" class="btn" id="pause">Pause</button>
       <div class="row"><button type="button" class="btn" id="png">Save PNG</button><button type="button" class="btn" id="svg">Save SVG</button></div>
+      <h3>Microscope</h3>
+      <div class="field toggle"><input type="checkbox" id="mic-on"><label for="mic-on">Look through the microscope</label></div>
+      <div class="field"><label for="mic-focus">Focus on</label><select id="mic-focus"><option value="c">The centre</option></select></div>
+      <div class="field"><label for="mic-z">Magnification</label><div class="range"><input id="mic-z" type="range" min="2" max="40" step="1" value="8"><output id="mic-z-out">8×</output></div></div>
+      <p class="note">Threads are shown as real hyphae: translucent tubes with walls and cross-walls (septa). Drag to move around, scroll to zoom. PNG, SVG and clips save what you see.</p>
       <h3>Record a clip</h3>
       <div class="row">
         <div class="field"><label for="clip-len">Length</label><select id="clip-len"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option></select></div>
         <div class="field"><label for="clip-from">Start from</label><select id="clip-from"><option value="new">A new growth</option><option value="now">Where it is now</option></select></div>
       </div>
-      <div class="field"><label for="clip-q">Quality</label><select id="clip-q"><option value="8">Good (smaller file)</option><option value="16" selected>High</option><option value="30">Best (large file)</option></select></div>
+      <div class="field"><label for="clip-q">Quality</label><select id="clip-q"><option value="8">Good (smaller file)</option><option value="16" selected>High</option><option value="30">Best (large file)</option><option value="4k">4K · 3840 × 2160, 16:9</option></select></div>
       <button type="button" class="btn primary" id="rec">Record clip</button>
       <p class="note" id="rec-note">Records the canvas as a video (MP4 where your browser supports it, otherwise WebM). The Speed setting makes it a time-lapse.</p>
       <p id="save-note" aria-live="polite"></p>
@@ -115,6 +120,7 @@ select option { background: var(--panel); color: var(--ink); }
 <script src="lib/p5.min.js"></script>
 <script src="js/geometry.js"></script>
 <script src="js/svg.js"></script>
+<script src="js/microscope.js"></script>
 <script src="js/hypha.js"></script>
 <script src="js/woven.js"></script>
 <script src="js/paths.js"></script>
@@ -124,6 +130,7 @@ select option { background: var(--panel); color: var(--ink); }
 <script src="js/overtake.js"></script>
 <script src="js/emerge.js"></script>
 <script src="js/hair.js"></script>
+<script src="js/signal.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
