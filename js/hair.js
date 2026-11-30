@@ -14,8 +14,7 @@
 // Signs of life (each can be switched off):
 //   breathing  slow bands of brightness roll outward from the word, as if the web inhales and exhales
 //   flutter    the finest tips sway gently, as if touched by air
-//   droplets   tiny water beads form on the hyphae, swell, glisten and shrink away (as mycelium really does)
-//   fusion     where a new thread meets the web, a small knot flashes as they join
+
 // Grown hairs are drawn once onto a cached layer per wave (the word has its own), so it stays smooth.
 function createHairEngine(env, S, geo) {
   const p = env.p, W = env.W, H = env.H, f = geo.fontPx;
@@ -196,7 +195,7 @@ function createHairEngine(env, S, geo) {
     for (let i = set.cached; i < set.hairs.length; i++) { const h = set.hairs[i]; if (t < h.born) continue; const a = h.a; h.a = a * alpha; strokeHair(ctx, h, Math.min(1, (t - h.born) / h.dur), wt); h.a = a; }
   }
   const wordSet = { hairs: word, layer: null, cached: 0 };
-  const doBreathe = S.breathe ?? true, doFlutter = S.flutter ?? true, doDrops = S.droplets ?? true, doFusion = S.fusion ?? true;
+  const doBreathe = S.breathe ?? true, doFlutter = S.flutter ?? true, doDrops = false, doFusion = false;   // no circles or dots: life is shown by light and movement in the threads
   let flashes = [], drops = [], lastDrop = 0;
   // breathing: a small mask (one value per page cell) of bands rolling outward from the word
   const maskC = document.createElement("canvas"); maskC.width = cw; maskC.height = ch;
@@ -230,8 +229,7 @@ function createHairEngine(env, S, geo) {
       if (spread > 0 && env.t >= nextWave) { waves.push(makeWave(env.t)); nextWave += PERIOD; }
       for (let k = waves.length - 1; k >= 0; k--) if (waveAlpha(waves[k]) <= 0) waves.splice(k, 1);
       if (signals > 0 && env.t > 4) {
-        if (env.t - lastFood > 1 / (signals * 6)) { lastFood = env.t; sendFood(randomHair(null, true)); }
-        if (env.t - lastMsg > 1 / (signals * 0.9)) { lastMsg = env.t; const w = waves[(Math.random() * waves.length) | 0]; if (w) sendMessage(w.roots[(Math.random() * w.roots.length) | 0], 50); }
+                if (env.t - lastMsg > 1 / (signals * 0.9)) { lastMsg = env.t; const w = waves[(Math.random() * waves.length) | 0]; if (w) sendMessage(w.roots[(Math.random() * w.roots.length) | 0], 50); }
       }
       if (env.pointer.active && !env.pointer.down && env.t - lastHover > 0.5) { lastHover = env.t; sendMessage(randomHair({ x: env.pointer.x, y: env.pointer.y, r: C * 2 }), 25); }
       stepTravel(dt);
@@ -239,9 +237,9 @@ function createHairEngine(env, S, geo) {
       drops = drops.filter((d) => env.t - d.t0 < d.life);
       flashes = flashes.filter((f) => env.t - f.t < 1.2);
     },
-    pointerDown(x, y) { for (let k = 0; k < 6; k++) sendMessage(randomHair({ x, y, r: C * 2.5 }), 60); for (let k = 0; k < 8; k++) sendFood(randomHair({ x, y, r: C * 4 }, true)); },
+    pointerDown(x, y) { for (let k = 0; k < 6; k++) sendMessage(randomHair({ x, y, r: C * 2.5 }), 60); },
     command() {},
-    status() { return env.t < 2.5 ? "the letters are weaving themselves from hair" : `alive · food flowing to the word · ${fronts.length ? "a message is spreading" : "listening"} · hover or click to send a message`; },
+    status() { return env.t < 2.5 ? "the letters are weaving themselves from hair" : `alive · ${fronts.length ? "a message is spreading" : "listening"} · hover or click to send a message`; },
     render(ctx, screen, ink) {
       const wt = S.weight ?? 1;
       ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = ink; ctx.fillStyle = ink;
