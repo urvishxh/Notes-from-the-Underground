@@ -28,14 +28,14 @@
       prepare: (S) => Object.assign(S, { intricacy: S.density, reveal: S.spread, activity: S.life, explore: true }),
       create: (env, S) => createSignalEngine(env, S, env.geo),
     },
-    overtake: {
-      name: "Overtake",
-      about: "Spores land all over the page. The letters are food: the colony finds the word, packs it dense, then takes over the page. Click to drop a spore.",
+    clearing: {
+      name: "Clearing",
+      about: "Colonies spread over the page as dense, cottony mycelium but refuse to grow into the letters. Hyphae pile up against every edge and the word appears as a clearing in the felt. Click to start a new colony.",
       input: "word",
-      defaults: { density: 0.75, spread: 0.5, life: 0.6 },
-      sliders: [slider("density", "Density"), slider("spread", "Spread over the page"), slider("life", "Hunger for the word")],
-      prepare: (S) => Object.assign(S, { page: S.spread, gather: S.life, growth: "designed", contrast: 0.7, swell: 0, spores: 14, branching: 0.5, wander: 0.35, counters: true }),
-      create: (env, S) => createOvertakeEngine(env, S, env.geo),
+      defaults: { density: 0.6, spread: 0.3, life: 0.35 },
+      sliders: [slider("density", "Density"), slider("spread", "Colonies"), slider("life", "Edge (clean ↔ creeping)")],
+      prepare: (S) => Object.assign(S, { colonies: S.spread, edge: S.life }),
+      create: (env, S) => createClearingEngine(env, S, env.geo),
     },
     paths: {
       name: "Paths",
@@ -48,11 +48,11 @@
     },
     text: {
       name: "Text",
-      about: "Your paragraph grows like mycelium: strands of text sweep across the page, split into thinner strands and join back together. Click to plant more text.",
+      about: "Your paragraph grows like mycelium: from its first word, strands of text sprout and branch outward over the page, each branch smaller and finer, until the words dissolve into bare hyphae. Click to plant a new colony of text.",
       input: "paragraph",
       defaults: { density: 0.5, spread: 0.7, life: 0.6 },
-      sliders: [slider("density", "Strands"), slider("spread", "Reach"), slider("life", "Curviness")],
-      prepare: (S) => Object.assign(S, { style: "web", sprouts: Math.round(4 + 30 * S.density), reach: S.spread, curve: S.life, join: 0.6, branching: 0.5, wander: 0.35, shrink: 0.55, spread: 0.5, threads: true, fade: false, size: 30, variation: 0.4 }),
+      sliders: [slider("density", "Sprouts"), slider("spread", "Reach"), slider("life", "Curviness")],
+      prepare: (S) => Object.assign(S, { style: "colony", sprouts: Math.round(4 + 16 * S.density), reach: S.spread, wander: 0.15 + 0.6 * S.life, branching: 0.8, shrink: 0.35, spread: 0.35, threads: true, fade: false, size: 26, variation: 0.4 }),
       create: (env, S) => createTextEngine(env, S),
     },
   };

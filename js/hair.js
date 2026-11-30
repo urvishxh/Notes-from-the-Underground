@@ -243,29 +243,17 @@ function createHairEngine(env, S, geo) {
     render(ctx, screen, ink) {
       const wt = S.weight ?? 1;
       ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = ink; ctx.fillStyle = ink;
-      if (!screen) {   // export: every hair as a clean vector line, faded waves at their current strength
-        for (const w of waves) { const a = waveAlpha(w); for (const h of w.hairs) if (env.t >= h.born) { const o = h.a; h.a = o * a; strokeHair(ctx, h, Math.min(1, (env.t - h.born) / h.dur), wt); h.a = o; } }
-        for (const h of word) if (env.t >= h.born) strokeHair(ctx, h, Math.min(1, (env.t - h.born) / h.dur), wt);
-        ctx.globalAlpha = 1; return;
+      if (!screen) {   // export and microscope: every hair as a clean vector line, faded waves at their current strength
+        for (const w of waves) { const a = waveAlpha(w); for (const h of w.hairs) if (env.t >= h.born) { const o = h.a; h.a = o * a; ctx.active = env.t < h.born + h.dur; strokeHair(ctx, h, Math.min(1, (env.t - h.born) / h.dur), wt); h.a = o; } }
+        for (const h of word) if (env.t >= h.born) { ctx.active = env.t < h.born + h.dur; strokeHair(ctx, h, Math.min(1, (env.t - h.born) / h.dur), wt); }
+        ctx.active = false;
+      } else {
+        for (const w of waves) drawSet(ctx, w, ink, wt, waveAlpha(w));
+        drawSet(ctx, wordSet, ink, wt, 1);
+        if (doBreathe) drawBreath(ctx, ink);
       }
-      for (const w of waves) drawSet(ctx, w, ink, wt, waveAlpha(w));
-      drawSet(ctx, wordSet, ink, wt, 1);
-      if (doBreathe) drawBreath(ctx, ink);
-      // fusion: a small knot flashes where a thread joins the web
-      for (const fx of flashes) {
-        const k = (env.t - fx.t) / 1.2;
-        ctx.globalAlpha = 0.5 * (1 - k); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(fx.x, fx.y, 1.5 + 7 * Math.sqrt(k), 0, 6.283); ctx.stroke();
-        ctx.globalAlpha = 0.9 * (1 - k) * (1 - k); ctx.beginPath(); ctx.arc(fx.x, fx.y, 1.8, 0, 6.283); ctx.fill();
-      }
-      // droplets: swell, glisten, then shrink away
-      for (const d of drops) {
-        const u = (env.t - d.t0) / d.life, g = u < 0.4 ? Math.sin((u / 0.4) * Math.PI / 2) : u > 0.85 ? 1 - (u - 0.85) / 0.15 : 1, r = d.r * g;
-        if (r < 0.3) continue;
-        ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, 6.283); ctx.fill();
-        ctx.globalAlpha = 0.25; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(d.x + r * 0.2, d.y + r * 0.25, r * 0.7, 0.2, 1.9); ctx.stroke();   // a faint inner reflection
-        ctx.globalAlpha = 0.5; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, 6.283); ctx.stroke();
-        ctx.globalAlpha = 0.95 * g; ctx.beginPath(); ctx.arc(d.x - r * 0.35, d.y - r * 0.35, Math.max(0.4, r * 0.28), 0, 6.283); ctx.fill();
-      }
+      // what is moving: messages running along the threads (the microscope shows these as living hyphae)
+      ctx.active = true;
       // messages: the thread itself brightens as the message runs along it
       for (const g of glow) {
         const k = 1 - (env.t - g.t) / 1.6, pts = g.hair.pts;
@@ -287,7 +275,7 @@ function createHairEngine(env, S, geo) {
           ctx.globalAlpha = 0.75 * edge; ctx.beginPath(); ctx.arc(q[0], q[1], 1.15 * wt, 0, 6.283); ctx.fill();
         }
       }
-      ctx.globalAlpha = 1;
+      ctx.active = false; ctx.globalAlpha = 1;
     },
   };
 }

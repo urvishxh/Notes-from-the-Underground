@@ -245,30 +245,39 @@ function createForageEngine(env, S) {
       ctx.beginPath();
       for (const h of hairs) { const g = Math.min(1, (t - h.born) / 2); if (g <= 0) continue; const m = Math.max(2, Math.round(h.pts.length * g)); ctx.moveTo(h.pts[0][0], h.pts[0][1]); for (let i = 1; i < m; i++) ctx.lineTo(h.pts[i][0], h.pts[i][1]); }
       ctx.lineWidth = 0.9 * wt; ctx.stroke();
-      // cords: hyphae bundled side by side (Twist 0) or twisted like rope; they thicken as they mature
+      // cords: a bundle of fine hyphae running side by side, loosely fraying apart and coming back together;
+      // the bundle grows fuller as the cord matures
       for (const b of cords.values()) {
         const mature = Math.min(1, (t - b.t0) / 10), pts = [];
         for (let i = 0; i < b.pts.length; i += 2) pts.push(b.pts[i]);
         if (pts.length < 2) continue;
-        const amp = 0.8 + 2.8 * mature;
-        for (let k = 0; k < b.strands; k++) {
-          ctx.beginPath(); let u = 0;
-          const lane = b.strands > 1 ? (k / (b.strands - 1) - 0.5) * 2 : 0;
+        const nStr = Math.round((5 + 14 * R.fluff) * (0.4 + 0.6 * mature)), width = 2 + 6 * mature;
+        if (!b.lanes) b.lanes = Array.from({ length: 24 }, () => ({ o: Math.random() * 2 - 1, ph: Math.random() * 6.283, f: 0.02 + Math.random() * 0.05, a: 0.25 + Math.random() * 0.45 }));
+        for (let k = 0; k < nStr; k++) {
+          const L = b.lanes[k]; ctx.beginPath(); let u = 0;
           for (let i = 0; i < pts.length; i++) {
             const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)];
             const tx = c.x - a.x, ty = c.y - a.y, tl = Math.hypot(tx, ty) || 1;
             if (i > 0) u += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-            const ease = Math.min(1, i / 4, (pts.length - 1 - i) / 4);
-            const off = (R.twist > 0.01 ? Math.sin(u * R.twist + (k / b.strands) * Math.PI * 2 + b.phase) : lane * 0.8) * amp * ease;
+            const ease = Math.min(1, i / 5, (pts.length - 1 - i) / 5);
+            const off = (L.o * width + Math.sin(u * L.f + L.ph) * width * 0.6) * ease;
             const x = pts[i].x - (ty / tl) * off, y = pts[i].y + (tx / tl) * off;
             if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
-          ctx.lineWidth = (0.8 + 0.35 * mature) * wt; ctx.stroke();
+          ctx.globalAlpha = L.a; ctx.lineWidth = 0.7 * wt; ctx.stroke();
         }
       }
+      ctx.globalAlpha = 1;
+      // signals: light running along a cord (no dots)
+      ctx.active = true;
+      for (const pl of pulses) {
+        const L = pl.b.pts.length, i = Math.floor(pl.pos);
+        ctx.beginPath(); let started = false;
+        for (let k = Math.max(0, i - 18); k <= Math.min(L - 1, i); k++) { const n = pl.b.pts[pl.dir > 0 ? k : L - 1 - k]; if (!started) { ctx.moveTo(n.x, n.y); started = true; } else ctx.lineTo(n.x, n.y); }
+        ctx.globalAlpha = 0.9; ctx.lineWidth = 1.8 * wt; ctx.stroke();
+      }
+      ctx.active = false; ctx.globalAlpha = 1;
       if (screen) {
-        for (const tp of tips) { ctx.beginPath(); ctx.arc(tp.node.x, tp.node.y, 1.1, 0, 6.283); ctx.fill(); }
-        for (const pl of pulses) { const L = pl.b.pts.length, i = Math.floor(pl.pos); const n = pl.b.pts[pl.dir > 0 ? i : L - 1 - i]; if (n) { ctx.beginPath(); ctx.arc(n.x, n.y, 2.4, 0, 6.283); ctx.fill(); } }
         for (const wv of waves) { const front = (t - wv.t0) * 90; ctx.beginPath(); for (const [id, h] of wv.hop) if (Math.abs(h - front) < 3) { const n = nodes[id]; ctx.moveTo(n.x + 1.6, n.y); ctx.arc(n.x, n.y, 1.6, 0, 6.283); } ctx.fill(); }
       }
       for (const f of foods) {

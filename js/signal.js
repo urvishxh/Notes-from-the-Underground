@@ -14,7 +14,7 @@
 function createSignalEngine(env, S, geo) {
   const p = env.p, W = env.W, H = env.H, f = geo.fontPx;
   const intricacy = 0.4 + 1.2 * (S.intricacy ?? 0.5), activity = 2 * (S.activity ?? 0.5), revealR = f * (0.35 + 0.9 * (S.reveal ?? 0.5));
-  const step = Math.max(4, f / 26), maxN = Math.round(4200 * intricacy * Math.max(0.5, Math.min(1.5, (W * H) / (1200 * 700))));
+  const step = Math.max(3, f / 42), maxN = Math.round(9000 * intricacy * Math.max(0.5, Math.min(1.5, (W * H) / (1200 * 700))));
   const xs = [], ys = [], tree = [], dep = [], anch = [], adj = [], lid = [];
   const hcell = step * 1.3, hash = new Map(), hkey = (x, y) => ((x / hcell) | 0) + "," + ((y / hcell) | 0);
   const add = (x, y, tr, d, a, li) => { const id = xs.length; xs.push(x); ys.push(y); tree.push(tr); dep.push(d); anch.push(a); adj.push([]); lid.push(li); const k = hkey(x, y); let b = hash.get(k); if (!b) hash.set(k, (b = [])); b.push(id); return id; };
@@ -31,7 +31,7 @@ function createSignalEngine(env, S, geo) {
   const tips = []; let treeId = 0;
   geo.letters.forEach((L) => {
     const li = L.li, rim = L.cells.filter((c) => c.depth === 0);
-    const n = Math.round((4 + Math.random() * 5) * intricacy) + 2;
+    const n = Math.round((8 + Math.random() * 8) * intricacy) + 3;
     for (let k = 0; k < n && rim.length; k++) {
       const c = rim[(Math.random() * rim.length) | 0], id = add(c.x, c.y, treeId, 0, true, li);
       tips.push({ id, ang: outward(c) + (Math.random() - 0.5) * 0.8, li, tr: treeId++, steps: 0, max: 60 + Math.random() * 120, drift: Math.random() - 0.5 });
@@ -61,7 +61,7 @@ function createSignalEngine(env, S, geo) {
   let pulses = [], acc = 0, hacc = 0, idle = 0;
   const hand = { x: W / 2, y: H / 2, k: 0, active: false };
 
-  function spawn(i) { const nb = adj[i]; if (!nb.length || pulses.length > 300) return; pulses.push({ a: i, b: nb[(Math.random() * nb.length) | 0], t: 0, hops: 0, max: 40 + Math.random() * 60 }); }
+  function spawn(i) { const nb = adj[i]; if (!nb.length || pulses.length > 500) return; pulses.push({ a: i, b: nb[(Math.random() * nb.length) | 0], t: 0, hops: 0, max: 40 + Math.random() * 60 }); }
   function pointer() {   // the real pointer, or the unseen hand when nobody is touching
     if (env.pointer.active) return { x: env.pointer.x, y: env.pointer.y, k: 1 };
     return hand.active ? hand : { x: 0, y: 0, k: 0 };
@@ -80,7 +80,7 @@ function createSignalEngine(env, S, geo) {
         hand.x = mx + Math.sin(t * 2.1) * (mw + f * 0.3) * 0.95 + Math.sin(t * 5.3) * f * 0.25; hand.y = my + Math.sin(t * 3.4 + 1) * (mh + f * 0.35) + Math.cos(t * 4.1) * f * 0.2; }
       const ps = pointer();
       // signals: the letters keep talking to each other; the pointer sends signals too
-      acc += dt * 2.2 * activity;
+      acc += dt * 6 * activity;
       while (acc > 1) { acc -= 1; spawn(anchors.length ? anchors[(Math.random() * anchors.length) | 0] : (Math.random() * n) | 0); }
       if (ps.k > 0.3 && activity > 0) {
         hacc += dt * 5 * activity;
@@ -94,8 +94,8 @@ function createSignalEngine(env, S, geo) {
         if (ps.k > 0.01) { const r2 = revealR * 1.6, d = Math.hypot(px[q.b] - ps.x, py[q.b] - ps.y); if (d < r2) v[q.b] = Math.max(v[q.b], Math.max(hover(q.b, ps), 0.75 * ps.k * (1 - d / r2))); }
         if (q.hops > q.max) continue;
         const opts = adj[q.b].filter((j) => j !== q.a); if (!opts.length) continue;
-        next.push({ a: q.b, b: opts[(Math.random() * opts.length) | 0], t: q.t - 1, hops: q.hops, max: q.max });
-        if (opts.length > 1 && Math.random() < 0.22 && next.length < 300) next.push({ a: q.b, b: opts[(Math.random() * opts.length) | 0], t: 0, hops: q.hops + 6, max: q.max });
+        next.push({ a: q.b, b: opts[(Math.random() * opts.length) | 0], t: q.t - 1, hops: q.hops, max: q.max, prev: q.a });
+        if (opts.length > 1 && Math.random() < 0.22 && next.length < 300) next.push({ a: q.b, b: opts[(Math.random() * opts.length) | 0], t: 0, hops: q.hops + 6, max: q.max, prev: q.a });
       }
       pulses = next;
       // the network sways, and surfaces near the pointer (quickly), sinking back slowly
@@ -115,22 +115,26 @@ function createSignalEngine(env, S, geo) {
       geo.drawText(ctx);
       if (!n) return;
       const wt = S.weight ?? 1, r0 = Math.max(0.6, f * 0.011) * wt, sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-      // threads, grouped by thickness so each group is one path
+      // the whole network is always there, faintly: a fine texture of hyphae over the page
+      ctx.globalAlpha = 0.13; ctx.lineWidth = 0.6 * wt; ctx.beginPath();
+      for (let i = 0; i < n; i++) for (const j of adj[i]) if (j < i) { ctx.moveTo(px[i], py[i]); ctx.lineTo(px[j], py[j]); }
+      ctx.stroke();
+      // where your hand is, it surfaces: brighter and a little heavier, still hair-fine
       const groups = new Map();
       for (let i = 0; i < n; i++) for (const j of adj[i]) {
-        if (j < i) continue; const vis = Math.max(v[i], v[j]); if (vis < 0.03) continue;
-        const w = Math.round(r0 * 2 * (0.35 + 0.65 * sm(0, 0.6, vis)) * 4) / 4; if (w < 0.4) continue;
-        let g = groups.get(w); if (!g) groups.set(w, (g = [])); g.push(i, j);
+        if (j < i) continue; const vis = Math.max(v[i], v[j]); if (vis < 0.04) continue;
+        const k = Math.round(sm(0, 0.8, vis) * 6) / 6; let g = groups.get(k); if (!g) groups.set(k, (g = [])); g.push(i, j);
       }
-      for (const [w, list] of groups) { ctx.beginPath(); for (let k = 0; k < list.length; k += 2) { ctx.moveTo(px[list[k]], py[list[k]]); ctx.lineTo(px[list[k + 1]], py[list[k + 1]]); } ctx.lineWidth = w; ctx.stroke(); }
-      // where threads meet a letter, a small root
-      for (const i of anchors) if (v[i] > 0.05) { ctx.beginPath(); ctx.arc(px[i], py[i], r0 * 1.6 * sm(0, 0.7, v[i]), 0, 6.283); ctx.fill(); }
-      // signals travelling through the visible network
+      ctx.active = true;
+      for (const [k, list] of groups) { ctx.globalAlpha = 0.2 + 0.8 * k; ctx.lineWidth = (0.6 + 1.3 * k) * wt; ctx.beginPath(); for (let q = 0; q < list.length; q += 2) { ctx.moveTo(px[list[q]], py[list[q]]); ctx.lineTo(px[list[q + 1]], py[list[q + 1]]); } ctx.stroke(); }
+      // signals: light running along the threads, with a short fading wake (no dots)
       for (const q of pulses) {
-        const vis = Math.max(v[q.a], v[q.b]); if (vis < 0.05) continue;
-        const t = Math.min(1, q.t);
-        ctx.beginPath(); ctx.arc(px[q.a] + (px[q.b] - px[q.a]) * t, py[q.a] + (py[q.b] - py[q.a]) * t, r0 * 1.6 * sm(0, 0.6, vis), 0, 6.283); ctx.fill();
+        const t = Math.min(1, q.t), ax = px[q.a], ay = py[q.a], bx = px[q.b], by = py[q.b];
+        const hx = ax + (bx - ax) * t, hy = ay + (by - ay) * t, vis = Math.max(0.35, v[q.a], v[q.b]);
+        if (q.prev !== undefined) { ctx.globalAlpha = 0.45 * vis; ctx.lineWidth = 1.2 * wt; ctx.beginPath(); ctx.moveTo(px[q.prev], py[q.prev]); ctx.lineTo(ax, ay); ctx.stroke(); }
+        ctx.globalAlpha = vis; ctx.lineWidth = 1.8 * wt; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(hx, hy); ctx.stroke();
       }
+      ctx.active = false; ctx.globalAlpha = 1;
     },
   };
 }
