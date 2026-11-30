@@ -5,16 +5,17 @@ Plain HTML + JavaScript, no build step. p5.js 1.9.4 (instance mode) runs the can
 
 ## How it works
 
-Pick a **look** at the top, type your word (or paragraph), choose a font, and shape it with **three sliders**.
+Pick a **look** at the top, type your word, choose a font, and shape it with **three sliders**.
 **Grow again** gives a new growth with the same settings. **Export** saves an image, a vector or a 15-second video.
 
 | Look | What happens | Sliders |
 |---|---|---|
 | **Hair** | Letters woven from fine hyphae; the web keeps growing out over the page, breathing and swaying, and messages light the threads. Hover or click to send a message. | Density · Spread over the page · Life |
-| **Network** | A fine network (from Biotype Lab) wires the letters together and lies faintly over the page; move over the word to bring it to the surface. Signals run along the threads as light. | Density · Reveal size · Life |
-| **Clearing** | Colonies spread over the page as dense, cottony mycelium but refuse to grow into the letters; hyphae pile up against every edge and the word appears as a clearing in the felt. Click to start a colony. | Density · Colonies · Edge (clean ↔ creeping) |
-| **Paths** | Click to place food sources, press Connect: the mycelium forages, joins them all, and the busy routes become cords, bundles of fine fraying hyphae with light running along them. You can trace over an image. | Fluff · Connections · Curviness |
-| **Text** | A paragraph grows as mycelium: from its first word, strands of text sprout and branch outward over the page, smaller with each branch, until they dissolve into bare hyphae. Click to plant a new colony of text. | Sprouts · Reach · Curviness |
+| **Veins** | Branches race out from the word into open ground, fork, fuse and fray into fine twigs; the busiest branches grow thickest, with nodes where many meet. | Density · Spread · Nodes |
+| **Roots** | Mycelium grows down from the word like the network under a mushroom, with feathery plumes along the branches. | Density · Depth · Plumes |
+| **Cells** | The colony under a microscope: hyphae as tubes with cell walls, densest in the letters, with tufts at the tips. | Density · Spread · Tufts |
+
+Veins, Roots and Cells share one growth ("space colonisation", `js/veins.js`): the page is scattered with open ground, every branch tip grows toward the ground nearest it, and ground a branch reaches is used up. Branches are as thick as everything that grows beyond them (the pipe model). Food flows back to the word as light along the branches; click to send a burst.
 
 Under the canvas: **Format** (Fit screen, 16:9, A4, Square), **Light / Dark background**, and the **Microscope**: it magnifies the artwork; still threads stay hair-fine, and only what is growing or carrying a message becomes a living hypha (a translucent tube with cell walls and cross-walls). Scroll to zoom, drag to move. Exports save what you see.
 
@@ -30,10 +31,7 @@ Keys: Space pause · H hide the panel. Upload your own font with "or upload your
 | `js/app.js` | The five looks (the `LOOKS` object: description, sliders, defaults), canvas loop, microscope, export |
 | `js/geometry.js` | Turns the word and font into the shape the mycelium grows in |
 | `js/hair.js` | Hair |
-| `js/signal.js` | Network |
-| `js/clearing.js` | Clearing |
-| `js/forage.js` | Paths |
-| `js/text.js` | Text |
+| `js/veins.js` | Veins, Roots and Cells |
 | `js/hypha.js` | How a tip turns (smooth arcs) |
 | `js/microscope.js` | Microscope lens |
 | `js/svg.js` | Records the drawing as SVG |

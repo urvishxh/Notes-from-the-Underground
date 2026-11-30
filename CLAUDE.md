@@ -10,7 +10,7 @@
 Deployed by Vercel from `main` (every push redeploys). Plain static site, no build step.
 
 ## Project notes
-- See README.md. The five looks and their three sliders are defined in the `LOOKS` object in `js/app.js`. Keep the tool simple: no hidden or advanced controls.
+- See README.md. The looks and their three sliders are defined in the `LOOKS` object in `js/app.js`. Keep the tool simple: no hidden or advanced controls.
 - p5.js 1.9.4 lives at `lib/p5.min.js`, used in instance mode only.
 - When publishing a claude.ai artifact preview, inline `lib/p5.min.js` and every `js/*.js` into one self-contained HTML file.
 - The owner is a designer. Explain decisions in plain language and give them design control where possible.
