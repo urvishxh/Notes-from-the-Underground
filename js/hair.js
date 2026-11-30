@@ -11,6 +11,11 @@
 //   signals  glowing signals travel through the web: out from the word across the page, hopping from
 //            fan to fan, and back toward the word (Signals). Hover sends signals from the pointer,
 //            click sends a burst.
+// Signs of life (each can be switched off):
+//   breathing  slow bands of brightness roll outward from the word, as if the web inhales and exhales
+//   flutter    the finest tips sway gently, as if touched by air
+//   droplets   tiny water beads form on the hyphae, swell, glisten and shrink away (as mycelium really does)
+//   fusion     where a new thread meets the web, a small knot flashes as they join
 // Grown hairs are drawn once onto a cached layer per wave (the word has its own), so it stays smooth.
 function createHairEngine(env, S, geo) {
   const p = env.p, W = env.W, H = env.H, f = geo.fontPx;
@@ -173,11 +178,51 @@ function createHairEngine(env, S, geo) {
   function drawSet(ctx, set, ink, wt, alpha) {
     if (!set.layer || set.layer.ink !== ink || set.layer.d !== p.pixelDensity()) { set.layer = mkLayer(ink); set.cached = 0; }
     const t = env.t;
-    while (set.cached < set.hairs.length && set.hairs[set.cached].born + set.hairs[set.cached].dur <= t) { strokeHair(set.layer.x, set.hairs[set.cached], 1, wt); set.cached++; }
+    while (set.cached < set.hairs.length && set.hairs[set.cached].born + set.hairs[set.cached].dur <= t) {
+      const h = set.hairs[set.cached++];
+      if (doFlutter && !h.kids.length && h.pts.length > 5 && (set.flut || (set.flut = [])).length < 240 && Math.random() < 0.3) { h.fl = Math.random() * 6.283; set.flut.push(h); continue; }
+      strokeHair(set.layer.x, h, 1, wt);
+      if (doFusion && set !== wordSet && !h.kids.length && Math.random() < 0.025 && flashes.length < 40) { const e = h.pts[h.pts.length - 1]; flashes.push({ x: e[0], y: e[1], t: env.t }); }
+    }
     ctx.globalAlpha = alpha; ctx.drawImage(set.layer.c, 0, 0, W, H);
+    // the finest tips sway: fixed at the base, moving more toward the tip
+    if (set.flut) for (const h of set.flut) {
+      const n = h.pts.length, a0 = h.pts[0], a1 = h.pts[n - 1], dx = a1[0] - a0[0], dy = a1[1] - a0[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      const amp = Math.min(6, L * 0.12);
+      ctx.globalAlpha = h.a * alpha; ctx.lineWidth = h.w * wt; ctx.beginPath();
+      for (let i = 0; i < n; i++) { const u = i / (n - 1), o = amp * u * u * Math.sin(t * 1.3 + h.fl + u * 2.2) + amp * 0.35 * u * Math.sin(t * 2.9 + h.fl * 2); const x = h.pts[i][0] + nx * o, y = h.pts[i][1] + ny * o; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
     for (let i = set.cached; i < set.hairs.length; i++) { const h = set.hairs[i]; if (t < h.born) continue; const a = h.a; h.a = a * alpha; strokeHair(ctx, h, Math.min(1, (t - h.born) / h.dur), wt); h.a = a; }
   }
   const wordSet = { hairs: word, layer: null, cached: 0 };
+  const doBreathe = S.breathe ?? true, doFlutter = S.flutter ?? true, doDrops = S.droplets ?? true, doFusion = S.fusion ?? true;
+  let flashes = [], drops = [], lastDrop = 0;
+  // breathing: a small mask (one value per page cell) of bands rolling outward from the word
+  const maskC = document.createElement("canvas"); maskC.width = cw; maskC.height = ch;
+  const maskX = maskC.getContext("2d"), maskImg = maskX.createImageData(cw, ch);
+  let breath = null;
+  function drawBreath(ctx, ink) {
+    const t = env.t, swell = 0.65 + 0.35 * Math.sin(t * 0.45);
+    for (let i = 0; i < dist.length; i++) { const d = Math.max(0, dist[i]), v = Math.pow(Math.max(0, Math.sin(d * 0.32 - t * 1.1)), 2) * swell * (0.5 + 0.5 * Math.exp(-d / 14)); maskImg.data[i * 4 + 3] = Math.round(255 * v); }
+    maskX.putImageData(maskImg, 0, 0);
+    if (!breath || breath.d !== p.pixelDensity()) breath = mkLayer(ink);
+    const bx = breath.x;
+    bx.save(); bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, breath.c.width, breath.c.height); bx.restore();
+    bx.globalCompositeOperation = "source-over";
+    for (const w of waves) if (w.layer) { bx.globalAlpha = waveAlpha(w); bx.drawImage(w.layer.c, 0, 0, W, H); }
+    if (wordSet.layer) { bx.globalAlpha = 1; bx.drawImage(wordSet.layer.c, 0, 0, W, H); }
+    bx.globalAlpha = 1; bx.globalCompositeOperation = "destination-in"; bx.imageSmoothingEnabled = true; bx.drawImage(maskC, 0, 0, W, H);
+    bx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1; ctx.drawImage(breath.c, 0, 0, W, H);
+  }
+  // droplets sit on a point of a grown hair
+  function spawnDrop() {
+    const h = Math.random() < 0.25 ? word[(Math.random() * word.length) | 0] : randomHair(null, false);
+    if (!h || !grown(h)) return;
+    const q = h.pts[(Math.random() * h.pts.length) | 0];
+    drops.push({ x: q[0], y: q[1], r: 1.8 + Math.pow(Math.random(), 2) * 4.2, t0: env.t, life: 6 + Math.random() * 8 });
+  }
   const waveAlpha = (w) => { const age = env.t - w.t0; return age < LIFE ? 1 : Math.max(0, 1 - (age - LIFE) / FADE); };
 
   return {
@@ -190,6 +235,9 @@ function createHairEngine(env, S, geo) {
       }
       if (env.pointer.active && !env.pointer.down && env.t - lastHover > 0.5) { lastHover = env.t; sendMessage(randomHair({ x: env.pointer.x, y: env.pointer.y, r: C * 2 }), 25); }
       stepTravel(dt);
+      if (doDrops && env.t > 3 && env.t - lastDrop > 0.25 && drops.length < 110) { lastDrop = env.t; spawnDrop(); }
+      drops = drops.filter((d) => env.t - d.t0 < d.life);
+      flashes = flashes.filter((f) => env.t - f.t < 1.2);
     },
     pointerDown(x, y) { for (let k = 0; k < 6; k++) sendMessage(randomHair({ x, y, r: C * 2.5 }), 60); for (let k = 0; k < 8; k++) sendFood(randomHair({ x, y, r: C * 4 }, true)); },
     command() {},
@@ -204,6 +252,22 @@ function createHairEngine(env, S, geo) {
       }
       for (const w of waves) drawSet(ctx, w, ink, wt, waveAlpha(w));
       drawSet(ctx, wordSet, ink, wt, 1);
+      if (doBreathe) drawBreath(ctx, ink);
+      // fusion: a small knot flashes where a thread joins the web
+      for (const fx of flashes) {
+        const k = (env.t - fx.t) / 1.2;
+        ctx.globalAlpha = 0.5 * (1 - k); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(fx.x, fx.y, 1.5 + 7 * Math.sqrt(k), 0, 6.283); ctx.stroke();
+        ctx.globalAlpha = 0.9 * (1 - k) * (1 - k); ctx.beginPath(); ctx.arc(fx.x, fx.y, 1.8, 0, 6.283); ctx.fill();
+      }
+      // droplets: swell, glisten, then shrink away
+      for (const d of drops) {
+        const u = (env.t - d.t0) / d.life, g = u < 0.4 ? Math.sin((u / 0.4) * Math.PI / 2) : u > 0.85 ? 1 - (u - 0.85) / 0.15 : 1, r = d.r * g;
+        if (r < 0.3) continue;
+        ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, 6.283); ctx.fill();
+        ctx.globalAlpha = 0.25; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(d.x + r * 0.2, d.y + r * 0.25, r * 0.7, 0.2, 1.9); ctx.stroke();   // a faint inner reflection
+        ctx.globalAlpha = 0.5; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, 6.283); ctx.stroke();
+        ctx.globalAlpha = 0.95 * g; ctx.beginPath(); ctx.arc(d.x - r * 0.35, d.y - r * 0.35, Math.max(0.4, r * 0.28), 0, 6.283); ctx.fill();
+      }
       // messages: the thread itself brightens as the message runs along it
       for (const g of glow) {
         const k = 1 - (env.t - g.t) / 1.6, pts = g.hair.pts;

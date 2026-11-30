@@ -14,7 +14,7 @@
     type: {
       name: "Type",
       about: "Type a word and watch mycelium grow through it. Emerge writes the word, lets a web overtake the page and keeps it alive with signals; the other structures shape the letters themselves.",
-      defaults: { text: "mycelium", font: "Space Grotesk", fontWeight: 700, size: 0.85, tracking: 0, structure: "hair", visibility: 0.3, signals: 0.6, web: 0.3, spread: 0.75, spill: 0.25, density: 0.7, branching: 0.5, wander: 0.35, cords: 0.5, weight: 1, variation: 0.5, counters: true, guide: false, brush: 18, fluff: 0.4, strands: 3, twist: 0.5, explore: 0.5, reach: 0.5, taper: 0.5, connect: 0.6, spores: 14, gather: 0.6, page: 0.5, contrast: 0.7, swell: 0, growth: "designed", scent: 0.35, ageing: 0.35, rivals: false },
+      defaults: { text: "mycelium", font: "Space Grotesk", fontWeight: 700, size: 0.85, tracking: 0, structure: "hair", visibility: 0.3, signals: 0.6, web: 0.3, spread: 0.75, breathe: true, flutter: true, droplets: true, fusion: true, spill: 0.25, density: 0.7, branching: 0.5, wander: 0.35, cords: 0.5, weight: 1, variation: 0.5, counters: true, guide: false, brush: 18, fluff: 0.4, strands: 3, twist: 0.5, explore: 0.5, reach: 0.5, taper: 0.5, connect: 0.6, spores: 14, gather: 0.6, page: 0.5, contrast: 0.7, swell: 0, growth: "designed", scent: 0.35, ageing: 0.35, rivals: false },
       controls: [
         { type: "button", label: "Grow again", cmd: "regrow", primary: true, hint: "Same settings, a new growth" },
         { type: "section", label: "Word" },
@@ -30,6 +30,11 @@
         { type: "range", key: "spread", label: "Spread over the page", min: 0, max: 1, step: 0.01, fmt: (v) => (v < 0.02 ? "off" : pct(v)), regrow: true, when: (S) => S.structure === "hair" },
         { type: "range", key: "visibility", label: "Word in the web (faint ↔ clear)", min: 0, max: 1, step: 0.01, fmt: pct, regrow: true, when: (S) => S.structure === "emerge" },
         { type: "range", key: "density", label: "Density", min: 0, max: 1, step: 0.01, fmt: pct, regrow: true, when: (S) => S.structure !== "roped" },
+        { type: "section", label: "Signs of life", when: (S) => S.structure === "hair" },
+        { type: "toggle", key: "breathe", label: "Breathing (bands of light roll out from the word)", regrow: true, when: (S) => S.structure === "hair" },
+        { type: "toggle", key: "flutter", label: "Flutter (the finest tips sway)", regrow: true, when: (S) => S.structure === "hair" },
+        { type: "toggle", key: "droplets", label: "Droplets (water beads form and fade)", regrow: true, when: (S) => S.structure === "hair" },
+        { type: "toggle", key: "fusion", label: "Fusion flashes (threads join the web)", regrow: true, when: (S) => S.structure === "hair" },
         { type: "note", text: "The web keeps growing out of the word. Food flows along the threads to the word; messages light the threads as they spread. Hover to send a message; click to send several.", when: (S) => S.structure === "hair" },
         { type: "range", key: "signals", label: "Signals through the web", min: 0, max: 1, step: 0.01, fmt: (v) => (v < 0.02 ? "none" : pct(v)), regrow: true, when: (S) => S.structure === "emerge" || S.structure === "hair" },
         { type: "range", key: "spill", label: "Spill past the outline", min: 0, max: 1, step: 0.01, fmt: (v) => (v < 0.03 ? "bound" : pct(v)), regrow: true, when: (S) => S.structure === "woven" },
