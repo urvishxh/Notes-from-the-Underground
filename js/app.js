@@ -19,24 +19,6 @@
       prepare: (S) => Object.assign(S, { fluff: 0.5, reach: 0.25 + 0.5 * S.spread, signals: S.life, breathe: S.life > 0.1, flutter: S.life > 0.1, wander: 0.35 }),
       create: (env, S) => createHairEngine(env, S, env.geo),
     },
-    veins: {
-      name: "Veins",
-      about: "Branches race out from the word into open ground, fork, fuse near the centre and fray into fine twigs; the busiest branches grow thickest. Food flows back to the word as light. Click to send a burst.",
-      input: "word",
-      defaults: { density: 0.5, spread: 0.55, extra: 0.4, life: 0.5 },
-      sliders: [slider("density", "Density"), slider("spread", "Spread"), slider("extra", "Nodes")],
-      prepare: (S) => S,
-      create: (env, S) => createVeinsEngine(env, S, env.geo, "veins"),
-    },
-    roots: {
-      name: "Roots",
-      about: "Mycelium grows down from the word like the network under a mushroom: branches fan downward and feathery plumes of fine hyphae grow along them. Click to send food back up to the word.",
-      input: "word",
-      defaults: { density: 0.55, spread: 0.6, extra: 0.6, life: 0.5 },
-      sliders: [slider("density", "Density"), slider("spread", "Depth"), slider("extra", "Plumes")],
-      prepare: (S) => S,
-      create: (env, S) => createVeinsEngine(env, S, env.geo, "roots"),
-    },
     words: {
       name: "Words",
       about: "Your paragraph becomes hair-like hyphae: threads of your words wander, curl and cross each other, tangling into a dense mass with long tendrils trailing out across the page. Click to start a new tangle.",
@@ -54,15 +36,6 @@
       sliders: [slider("density", "Branching"), slider("spread", "Spread"), slider("extra", "Word size")],
       prepare: (S) => S,
       create: (env, S) => createTextColonyEngine(env, S),
-    },
-    cells: {
-      name: "Cells",
-      about: "The colony under a microscope: hyphae drawn as tubes with cell walls, densest in the letters, with tufts of fine hyphae at their tips. Click to send food back toward the word.",
-      input: "word",
-      defaults: { density: 0.5, spread: 0.35, extra: 0.5, life: 0.4 },
-      sliders: [slider("density", "Density"), slider("spread", "Spread"), slider("extra", "Tufts")],
-      prepare: (S) => S,
-      create: (env, S) => createVeinsEngine(env, S, env.geo, "cells"),
     },
   };
 
