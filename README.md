@@ -15,6 +15,7 @@ Pick a **look** at the top, type your word (or, in Words, a paragraph), choose a
 | **Roots** | Mycelium grows down from the word like the network under a mushroom, with feathery plumes along the branches. | Density · Depth · Plumes |
 | **Cells** | The colony under a microscope: hyphae as tubes with cell walls, densest in the letters, with tufts at the tips. | Density · Spread · Tufts |
 | **Words** | Your paragraph becomes hair-like hyphae: threads of your words wander, curl and cross, tangling into a dense mass with long tendrils trailing out. Click to start a new tangle. | Threads · Spread · Word size |
+| **Colony** | The same paragraph grown by the rules of mycelium (compare with Words): threads of text germinate from one spore, grow only at their tips, branch (each branch carries on with the next word, also further back along a thread), avoid each other, fuse when they meet, and spread outward. Click to drop a new spore. | Branching · Spread · Word size |
 
 Veins, Roots and Cells share one growth ("space colonisation", `js/veins.js`): the page is scattered with open ground, every branch tip grows toward the ground nearest it, and ground a branch reaches is used up. Branches are as thick as everything that grows beyond them (the pipe model). Food flows back to the word as light along the branches; click to send a burst.
 
@@ -34,6 +35,7 @@ Keys: Space pause · H hide the panel. Upload your own font with "or upload your
 | `js/hair.js` | Hair |
 | `js/veins.js` | Veins, Roots and Cells |
 | `js/tangle.js` | Words |
+| `js/textcolony.js` | Colony |
 | `js/hypha.js` | How a tip turns (smooth arcs) |
 | `js/microscope.js` | Microscope lens |
 | `js/svg.js` | Records the drawing as SVG |

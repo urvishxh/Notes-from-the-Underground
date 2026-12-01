@@ -46,6 +46,15 @@
       prepare: (S) => S,
       create: (env, S) => createTangleEngine(env, S),
     },
+    colony: {
+      name: "Colony",
+      about: "Your paragraph grows by the rules of mycelium: threads of words germinate from one spore, grow only at their tips, branch (each branch carries on with the next word), avoid each other, fuse when they meet, and spread outward as a ring. Click to drop a new spore.",
+      input: "paragraph",
+      defaults: { density: 0.5, spread: 0.6, extra: 0.3, life: 0.4 },
+      sliders: [slider("density", "Branching"), slider("spread", "Spread"), slider("extra", "Word size")],
+      prepare: (S) => S,
+      create: (env, S) => createTextColonyEngine(env, S),
+    },
     cells: {
       name: "Cells",
       about: "The colony under a microscope: hyphae drawn as tubes with cell walls, densest in the letters, with tufts of fine hyphae at their tips. Click to send food back toward the word.",
