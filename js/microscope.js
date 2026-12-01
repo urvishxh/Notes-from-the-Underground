@@ -8,7 +8,13 @@
 // letters stay letters, just magnified. It works for the screen, PNG and SVG alike.
 //   view = { cx, cy, Z, W, H, bg }  focus point (in page units), magnification, output size, paper colour
 function microscopeCtx(target, view) {
-  const { cx, cy, Z, W, H, bg } = view, T0 = view.t || 0;
+  const { cx, cy, Z, W, H, bg } = view, T0 = view.t || 0, STYLE = view.style || "tubes";
+  // Lens styles for living threads (still threads always stay fine):
+  //   tubes   translucent tubes with cell walls, cross-walls and streaming granules (the original)
+  //   fibres  the thread opens into a bundle of finer hairs that part as a message passes
+  //   glow    a luminous line with a soft halo; a band of light slides along it
+  //   ink     a brush stroke that swells where the message is and thins behind it
+  //   plain   no special drawing: living threads are just magnified like the rest
   const sx = (x, y) => (x - cx) * Z + W / 2, sy = (x, y) => (y - cy) * Z + H / 2;
   let T = { x: 0, y: 0, a: 0 }; const stack = [];
   const wx = (x, y) => T.x + x * Math.cos(T.a) - y * Math.sin(T.a), wy = (x, y) => T.y + x * Math.sin(T.a) + y * Math.cos(T.a);
@@ -30,7 +36,9 @@ function microscopeCtx(target, view) {
       for (const pts of subs) {
         if (pts.length < 2 || !visible(pts)) continue;
         if (!this.active) { line(pts, Math.max(0.5, this.lineWidth * Math.pow(Z, 0.3)), this.strokeStyle, a); continue; }   // still threads stay fine
+        if (STYLE === "plain") { line(pts, Math.max(0.8, this.lineWidth * Math.pow(Z, 0.45)), this.strokeStyle, Math.min(1, a * 1.5)); continue; }
         if (D < 5) { line(pts, this.lineWidth * Z, this.strokeStyle, a); continue; }
+        if (STYLE !== "tubes") { drawStyle(pts, D, this.strokeStyle, a); continue; }
         const wall = Math.max(1, D * 0.09), wa = Math.min(1, 0.35 + a * 1.6);
         line(pts, D, this.strokeStyle, wa);
         line(pts, D - wall * 2, bg, 0.55);   // translucent inside: what lies beneath shows through
@@ -79,6 +87,50 @@ function microscopeCtx(target, view) {
     translate(x, y) { const nx = wx(x, y), ny = wy(x, y); T.x = nx; T.y = ny; }, rotate(a) { T.a += a; },
     setTransform() {}, setLineDash() {}, drawImage() {}, fillRect() {}, clearRect() {}, measureText: (s) => ({ width: s.length * 5 }),
   };
+  // walks a polyline, giving each point its distance along the line and its sideways direction
+  function frame(pts) {
+    const out = []; let s = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+      if (i) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      out.push({ x: pts[i][0], y: pts[i][1], nx: -dy / L, ny: dx / L, s });
+    }
+    return out;
+  }
+  function drawStyle(pts, D, col, a) {
+    const F = frame(pts), wave = (s, k = 1) => Math.max(0, Math.sin(s * 0.025 * k - T0 * 5));   // a message travelling along
+    target.strokeStyle = col; target.lineCap = "round"; target.lineJoin = "round";
+    if (STYLE === "fibres") {
+      const n = 6;
+      for (let k = 0; k < n; k++) {
+        const lane = k / (n - 1) - 0.5;
+        target.globalAlpha = Math.min(1, 0.6 + a); target.lineWidth = Math.max(0.8, D * 0.06);
+        target.beginPath();
+        F.forEach((q, i) => {
+          const part = 1 + 1.4 * Math.pow(wave(q.s), 2);   // the fibres part as the message passes
+          const off = (lane * D * 1.0 + Math.sin(q.s * 0.02 + k * 1.9 + T0 * 1.2) * D * 0.14) * part * Math.min(1, i / 4, (F.length - 1 - i) / 4 + 0.2);
+          const x = q.x + q.nx * off, y = q.y + q.ny * off; i ? target.lineTo(x, y) : target.moveTo(x, y);
+        });
+        target.stroke();
+      }
+    } else if (STYLE === "glow") {
+      for (const [w, al] of [[1.8, 0.05], [1.0, 0.1], [0.45, 0.25]]) line(pts, D * w, col, al * Math.min(1, a * 2 + 0.4));
+      line(pts, Math.max(1, D * 0.1), col, 0.9);
+      // a band of light sliding along the thread
+      for (let i = 1; i < F.length; i++) {
+        const v = Math.pow(wave(F[i].s, 0.6), 4); if (v < 0.05) continue;
+        target.globalAlpha = 0.8 * v; target.lineWidth = D * 0.35;
+        target.beginPath(); target.moveTo(F[i - 1].x, F[i - 1].y); target.lineTo(F[i].x, F[i].y); target.stroke();
+      }
+    } else if (STYLE === "ink") {
+      target.globalAlpha = Math.min(1, 0.6 + a);
+      for (let i = 1; i < F.length; i++) {
+        const v = Math.pow(wave(F[i].s, 0.7), 2);
+        target.lineWidth = Math.max(0.8, D * (0.12 + 0.5 * v));
+        target.beginPath(); target.moveTo(F[i - 1].x, F[i - 1].y); target.lineTo(F[i].x, F[i].y); target.stroke();
+      }
+    }
+  }
   function line(pts, w, col, a) {
     target.globalAlpha = a; target.strokeStyle = col; target.lineWidth = w; target.lineCap = "round"; target.lineJoin = "round";
     target.beginPath(); target.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) target.lineTo(pts[i][0], pts[i][1]); target.stroke();

@@ -84,6 +84,7 @@ select option { background: var(--panel); color: var(--ink); }
 .toolbar { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; max-width: 100%; }
 .toolbar select { width: auto; padding: 7px 10px; border-radius: 999px; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 #lens.on { background: var(--ink); color: var(--panel); }
+#lens-style[hidden] { display: none; }
 #lens-hint, #save-note { font: 11px var(--mono); color: var(--soft); }
 #controls { gap: 14px; }
 .upload-line { margin: -6px 0 0; font-size: 12px; }
@@ -121,6 +122,7 @@ select option { background: var(--panel); color: var(--ink); }
       <select id="format" aria-label="Format"><option value="fit">Fit screen</option><option value="wide">16:9</option><option value="a4">A4</option><option value="square">Square</option></select>
       <button type="button" class="pill" id="theme">Light background</button>
       <button type="button" class="pill" id="lens">Microscope</button>
+      <select id="lens-style" aria-label="Lens style" hidden><option value="tubes">Tubes</option><option value="fibres">Fibres</option><option value="glow">Glow</option><option value="ink">Ink</option><option value="plain">Plain</option></select>
       <span id="lens-hint"></span>
       <span id="save-note" aria-live="polite"></span>
     </div>

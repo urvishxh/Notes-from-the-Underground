@@ -19,6 +19,7 @@ Under the canvas: **Format** (Fit screen, 16:9, A4, Square), **Light / Dark back
 
 **Export**: Image (PNG, high resolution), Vector (SVG), Video (15 s or 30 s, HD) or Video 4K (15 s or 30 s, 3840 × 2160, 16:9). Videos start from a new growth.
 
+**Lens style** (next to the Microscope button, while it is open): how living threads look under the lens: Tubes (default: cell walls, cross-walls, streaming granules), Fibres (the thread opens into a bundle of finer hairs that part as a message passes), Glow (a luminous line with a band of light sliding along), Ink (a stroke that swells where the message is), or Plain (just magnified). Close-up films use the chosen style.
 **Close-up film** (Export): click a letter and the site films itself for 30 s, in slow motion: the whole word, then the camera zooms into that letter as it forms, then follows a message travelling along a hypha. Under the lens, living hyphae show granules of food streaming inside them toward the tip, and a message passes as a ripple of flashing cross-walls.
 Keys: Space pause · H hide the panel. Upload your own font with "or upload your own font" under the font menu.
 

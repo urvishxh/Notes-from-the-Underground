@@ -71,8 +71,8 @@
   }
 
   // ---------- microscope ----------
-  const micro = { on: false, Z: 8, cx: 0, cy: 0 };
-  const lens = (ctx) => (micro.on ? microscopeCtx(ctx, { cx: micro.cx, cy: micro.cy, Z: micro.Z, W: env.W, H: env.H, bg: THEMES[theme].bg, t: env.t }) : ctx);
+  const micro = { on: false, Z: 8, cx: 0, cy: 0, style: "tubes" };
+  const lens = (ctx) => (micro.on ? microscopeCtx(ctx, { cx: micro.cx, cy: micro.cy, Z: micro.Z, W: env.W, H: env.H, bg: THEMES[theme].bg, t: env.t, style: micro.style }) : ctx);
   // ---------- close-up film: a 30 s film that directs itself ----------
   // 0-3 s the whole word · 3-12 s the camera zooms into the chosen letter as it forms ·
   // 12-30 s it follows a message travelling along a hypha (food streams inside the tubes all along)
@@ -114,7 +114,8 @@
   function updateLensUI() {
     $("#lens").classList.toggle("on", micro.on);
     $("#lens").textContent = micro.on ? "Close microscope" : "Microscope";
-    $("#lens-hint").textContent = micro.on ? `${Math.round(micro.Z)}× · scroll to zoom · drag to move · threads shown as hyphae with cell walls` : "";
+    $("#lens-style").hidden = !micro.on;
+    $("#lens-hint").textContent = micro.on ? `${Math.round(micro.Z)}× · scroll to zoom · drag to move` : "";
   }
 
   // ---------- (re)start the current look ----------
@@ -354,6 +355,7 @@
     $("#format").addEventListener("change", (e) => { format = e.target.value; resize(); });
     $("#theme").addEventListener("click", () => { theme = theme === "night" ? "paper" : "night"; document.body.dataset.theme = theme; $("#theme").textContent = theme === "night" ? "Light background" : "Dark background"; updateTrace(); });
     $("#lens").addEventListener("click", toggleMicroscope);
+    $("#lens-style").addEventListener("change", (e) => { micro.style = e.target.value; });
     $("#toggle").addEventListener("click", () => {
       panelOpen = !panelOpen; document.body.classList.toggle("closed", !panelOpen);
       $("#toggle").textContent = panelOpen ? "Hide panel" : "Show panel"; $("#toggle").setAttribute("aria-expanded", panelOpen);
