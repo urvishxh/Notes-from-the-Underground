@@ -39,12 +39,12 @@
     },
     words: {
       name: "Words",
-      about: "Your paragraph becomes the mycelium: branches grow out of it in every direction and your words flow along them, big on the thick stems and smaller on every branch, until they dissolve into bare hyphae at the tips.",
+      about: "Your paragraph becomes hair-like hyphae: threads of your words wander, curl and cross each other, tangling into a dense mass with long tendrils trailing out across the page. Click to start a new tangle.",
       input: "paragraph",
-      defaults: { density: 0.5, spread: 0.6, extra: 0.5, life: 0.4 },
-      sliders: [slider("density", "Density"), slider("spread", "Spread"), slider("extra", "Word size")],
+      defaults: { density: 0.45, spread: 0.6, extra: 0.3, life: 0.4 },
+      sliders: [slider("density", "Threads"), slider("spread", "Spread"), slider("extra", "Word size")],
       prepare: (S) => S,
-      create: (env, S) => createVeinsEngine(env, S, env.geo, "text"),
+      create: (env, S) => createTangleEngine(env, S),
     },
     cells: {
       name: "Cells",
@@ -303,11 +303,11 @@
     const types = [...(k4 ? ["video/mp4;codecs=avc1.640033", "video/mp4;codecs=avc1.4d0033"] : []), "video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
     return types.find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
   }
-  async function recordVideo(k4) {
+  async function recordVideo(k4, secs = 15) {
     const btn = $("#export");
     if (!window.MediaRecorder || !$("#canvas-host canvas").captureStream) { say("This browser can't record video. Try Chrome, Edge, Firefox or Safari."); return; }
     if (k4 && format !== "wide") { format = "wide"; $("#format").value = "wide"; resize(); }
-    const secs = 15, type = pickType(k4), ext = type.startsWith("video/mp4") ? "mp4" : "webm";
+    const type = pickType(k4), ext = type.startsWith("video/mp4") ? "mp4" : "webm";
     await build();
     if (paused) paused = false;
     if (k4) env.p.pixelDensity(3840 / env.W);   // drawn at 3840 px wide while recording
@@ -321,12 +321,12 @@
       clearInterval(rec.timer); rec = null; stream.getTracks().forEach((t) => t.stop());
       if (k4) env.p.pixelDensity(Math.min(2, window.devicePixelRatio || 1));
       btn.classList.remove("recording"); btn.textContent = "Export";
-      download(fileBase() + (k4 ? "-4k" : "") + "." + ext, new Blob(chunks, { type: (type || "video/webm").split(";")[0] }));
+      download(fileBase() + "-" + secs + "s" + (k4 ? "-4k" : "") + "." + ext, new Blob(chunks, { type: (type || "video/webm").split(";")[0] }));
     };
     const t0 = performance.now();
     rec = { mr, timer: setInterval(() => { const left = Math.max(0, secs - (performance.now() - t0) / 1000); btn.textContent = `Recording ${Math.ceil(left)} s · stop`; if (left <= 0) stopVideo(); }, 200) };
     btn.classList.add("recording");
-    say(k4 ? "Recording 15 s in 4K. Keep this tab visible." : "Recording 15 s. Keep this tab visible.");
+    say(`Recording ${secs} s${k4 ? " in 4K" : ""}. Keep this tab visible.`);
     mr.start(500);
   }
   function stopVideo() { if (rec && rec.mr.state !== "inactive") rec.mr.stop(); }
@@ -348,7 +348,7 @@
     document.addEventListener("click", () => { menu.hidden = true; });
     for (const b of menu.querySelectorAll("button")) b.addEventListener("click", () => {
       menu.hidden = true;
-      ({ png: exportPNG, svg: exportSVG, video: () => recordVideo(false), video4k: () => recordVideo(true) })[b.dataset.x]();
+      ({ png: exportPNG, svg: exportSVG, video: () => recordVideo(false), video30: () => recordVideo(false, 30), video4k: () => recordVideo(true), video4k30: () => recordVideo(true, 30) })[b.dataset.x]();
     });
     document.addEventListener("keydown", (e) => {
       if (e.target.closest("textarea, input, select")) return;
