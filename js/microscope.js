@@ -8,7 +8,7 @@
 // letters stay letters, just magnified. It works for the screen, PNG and SVG alike.
 //   view = { cx, cy, Z, W, H, bg }  focus point (in page units), magnification, output size, paper colour
 function microscopeCtx(target, view) {
-  const { cx, cy, Z, W, H, bg } = view;
+  const { cx, cy, Z, W, H, bg } = view, T0 = view.t || 0;
   const sx = (x, y) => (x - cx) * Z + W / 2, sy = (x, y) => (y - cy) * Z + H / 2;
   let T = { x: 0, y: 0, a: 0 }; const stack = [];
   const wx = (x, y) => T.x + x * Math.cos(T.a) - y * Math.sin(T.a), wy = (x, y) => T.y + x * Math.sin(T.a) + y * Math.cos(T.a);
@@ -35,17 +35,32 @@ function microscopeCtx(target, view) {
         line(pts, D, this.strokeStyle, wa);
         line(pts, D - wall * 2, bg, 0.55);   // translucent inside: what lies beneath shows through
         line(pts, D - wall * 2, this.strokeStyle, 0.1 + a * 0.15);
-        // septa: cross-walls every few diameters
-        const gap = D * 3.2; let run = gap * Math.random();
-        target.globalAlpha = wa * 0.7; target.strokeStyle = this.strokeStyle; target.lineWidth = Math.max(0.8, wall * 0.8); target.lineCap = "butt";
-        target.beginPath();
+        // septa: cross-walls every few diameters; a message passes as a ripple of flashing cross-walls
+        const gap = D * 3.2, h = D / 2 - wall; let acc = 0, next = gap * 0.5;
+        target.strokeStyle = this.strokeStyle; target.lineCap = "butt";
+        // food: granules of cytoplasm streaming inside the tube toward the growing tip
+        const grains = [], gGap = D * 0.9, flow = (T0 * 28 * Math.max(1, D / 10)) % gGap;
+        let gNext = gGap - flow;
         for (let i = 1; i < pts.length; i++) {
           const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], L = Math.hypot(x1 - x0, y1 - y0); if (!L) continue;
-          let s = gap - run;
-          while (s <= L) { const u = s / L, mx = x0 + (x1 - x0) * u, my = y0 + (y1 - y0) * u, nx = -(y1 - y0) / L, ny = (x1 - x0) / L, h = D / 2 - wall; target.moveTo(mx + nx * h, my + ny * h); target.lineTo(mx - nx * h, my - ny * h); s += gap; }
-          run = (run + L) % gap;
+          const nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
+          while (next <= acc + L) {
+            const u = (next - acc) / L, mx = x0 + (x1 - x0) * u, my = y0 + (y1 - y0) * u;
+            const ripple = Math.pow(Math.max(0, Math.sin(next * 0.03 - T0 * 6)), 3);
+            target.globalAlpha = Math.min(1, wa * (0.45 + 0.55 * ripple)); target.lineWidth = Math.max(0.8, wall * (0.8 + 0.8 * ripple));
+            target.beginPath(); target.moveTo(mx + nx * h, my + ny * h); target.lineTo(mx - nx * h, my - ny * h); target.stroke();
+            next += gap;
+          }
+          while (gNext <= acc + L) {
+            const u = (gNext - acc) / L, k = Math.round(gNext / gGap), off = (Math.sin(k * 12.9898) * 0.5) * (h * 0.9);
+            grains.push([x0 + (x1 - x0) * u + nx * off, y0 + (y1 - y0) * u + ny * off, 0.6 + 0.4 * Math.abs(Math.sin(k * 7.1))]);
+            gNext += gGap;
+          }
+          acc += L;
         }
-        target.stroke(); target.lineCap = "round";
+        target.lineCap = "round";
+        target.fillStyle = this.strokeStyle;
+        for (const [x, y, k] of grains) { target.globalAlpha = 0.5 * k; target.beginPath(); target.arc(x, y, Math.max(0.6, D * 0.1 * k), 0, 6.283); target.fill(); }
       }
     },
     fill() {

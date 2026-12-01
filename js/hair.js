@@ -237,6 +237,8 @@ function createHairEngine(env, S, geo) {
       drops = drops.filter((d) => env.t - d.t0 < d.life);
       flashes = flashes.filter((f) => env.t - f.t < 1.2);
     },
+    // the close-up film follows a message: the head of the running message nearest the camera
+    focus(cx, cy) { let best = null, bd = Infinity; for (const fr of fronts) { const q = fr.hair.pts[Math.min(fr.hair.pts.length - 1, Math.floor(fr.pos))]; const d = Math.hypot(q[0] - cx, q[1] - cy); if (d < bd) { bd = d; best = q; } } return best && { x: best[0], y: best[1] }; },
     pointerDown(x, y) { for (let k = 0; k < 6; k++) sendMessage(randomHair({ x, y, r: C * 2.5 }), 60); },
     command() {},
     status() { return env.t < 2.5 ? "the letters are weaving themselves from hair" : `alive · ${fronts.length ? "a message is spreading" : "listening"} · hover or click to send a message`; },

@@ -72,7 +72,37 @@
 
   // ---------- microscope ----------
   const micro = { on: false, Z: 8, cx: 0, cy: 0 };
-  const lens = (ctx) => (micro.on ? microscopeCtx(ctx, { cx: micro.cx, cy: micro.cy, Z: micro.Z, W: env.W, H: env.H, bg: THEMES[theme].bg }) : ctx);
+  const lens = (ctx) => (micro.on ? microscopeCtx(ctx, { cx: micro.cx, cy: micro.cy, Z: micro.Z, W: env.W, H: env.H, bg: THEMES[theme].bg, t: env.t }) : ctx);
+  // ---------- close-up film: a 30 s film that directs itself ----------
+  // 0-3 s the whole word · 3-12 s the camera zooms into the chosen letter as it forms ·
+  // 12-30 s it follows a message travelling along a hypha (food streams inside the tubes all along)
+  let film = null, pendingFilm = false;
+  const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  function askFilm() { pendingFilm = true; say("Click the letter you want to film."); $("#canvas-host canvas").style.cursor = "zoom-in"; }
+  function startFilm(q) {
+    pendingFilm = false; $("#canvas-host canvas").style.cursor = "";
+    let tx = q.x, ty = q.y;
+    const li = env.geo ? env.geo.letterAt(q.x, q.y) : -1, L = li >= 0 && env.geo.letters.find((l) => l.li === li);
+    if (L) { tx = (L.minx + L.maxx) / 2; ty = (L.miny + L.maxy) / 2; }
+    film = { tx, ty, t0: 0, lastPoke: 0 };
+    micro.on = true; micro.Z = 1; micro.cx = env.W / 2; micro.cy = env.H / 2; updateLensUI();
+    recordVideo(false, 30);
+  }
+  function directFilm() {
+    if (!film || !film.t0) return;
+    const u = (performance.now() - film.t0) / 1000;
+    if (u < 12) {
+      const e = ease((u - 3) / 9);
+      micro.Z = Math.exp(Math.log(10) * e); micro.cx = env.W / 2 + (film.tx - env.W / 2) * e; micro.cy = env.H / 2 + (film.ty - env.H / 2) * e;
+    } else {
+      // follow a message; if none is running near, send one from the letter
+      const f = engine && engine.focus ? engine.focus(micro.cx, micro.cy) : null;
+      if (!f && engine && engine.pointerDown && u - film.lastPoke > 2.5) { film.lastPoke = u; engine.pointerDown(film.tx, film.ty); }
+      const tx = f ? f.x : film.tx + Math.sin(u * 0.3) * 40, ty = f ? f.y : film.ty + Math.cos(u * 0.23) * 30;
+      micro.Z += (14 - micro.Z) * 0.01; micro.cx += (tx - micro.cx) * 0.03; micro.cy += (ty - micro.cy) * 0.03;
+    }
+    updateLensUI();
+  }
   function toggleMicroscope() {
     micro.on = !micro.on;
     if (micro.on) {   // start on the first letter of the word (or the centre)
@@ -117,7 +147,8 @@
       build();
     };
     p.draw = () => {
-      const dt = paused ? 0 : Math.min(0.1, p.deltaTime / 1000);
+      const dt = paused ? 0 : Math.min(0.1, p.deltaTime / 1000) * (film ? 0.65 : 1);   // the close-up film runs in slow motion
+      directFilm();
       env.dt = dt; env.t += dt;
       if (engine && dt > 0) engine.step(dt);
       p.background(THEMES[theme].bg);
@@ -140,6 +171,8 @@
     let pan = null;
     el.addEventListener("pointerdown", (e) => {
       const q = pos(e); env.pointer.down = true; el.setPointerCapture(e.pointerId);
+      if (pendingFilm) { startFilm(q); return; }
+      if (film) return;
       if (micro.on) { const s = screenPos(e); pan = { x: s.x, y: s.y, cx: micro.cx, cy: micro.cy, moved: false }; return; }
       if (engine && engine.pointerDown) engine.pointerDown(q.x, q.y);
     });
@@ -300,6 +333,7 @@
     const chunks = [];
     mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     mr.onstop = () => {
+      if (film) { film = null; micro.on = false; updateLensUI(); }
       clearInterval(rec.timer); rec = null; stream.getTracks().forEach((t) => t.stop());
       if (k4) env.p.pixelDensity(Math.min(2, window.devicePixelRatio || 1));
       btn.classList.remove("recording"); btn.textContent = "Export";
@@ -310,6 +344,7 @@
     btn.classList.add("recording");
     say(`Recording ${secs} s${k4 ? " in 4K" : ""}. Keep this tab visible.`);
     mr.start(500);
+    if (film) film.t0 = performance.now();
   }
   function stopVideo() { if (rec && rec.mr.state !== "inactive") rec.mr.stop(); }
 
@@ -330,7 +365,7 @@
     document.addEventListener("click", () => { menu.hidden = true; });
     for (const b of menu.querySelectorAll("button")) b.addEventListener("click", () => {
       menu.hidden = true;
-      ({ png: exportPNG, svg: exportSVG, video: () => recordVideo(false), video30: () => recordVideo(false, 30), video4k: () => recordVideo(true), video4k30: () => recordVideo(true, 30) })[b.dataset.x]();
+      ({ png: exportPNG, svg: exportSVG, video: () => recordVideo(false), video30: () => recordVideo(false, 30), video4k: () => recordVideo(true), video4k30: () => recordVideo(true, 30), film: askFilm })[b.dataset.x]();
     });
     document.addEventListener("keydown", (e) => {
       if (e.target.closest("textarea, input, select")) return;
