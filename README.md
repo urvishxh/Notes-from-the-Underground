@@ -5,7 +5,7 @@ Plain HTML + JavaScript, no build step. p5.js 1.9.4 (instance mode) runs the can
 
 ## How it works
 
-Pick a **look** at the top, type your word, choose a font, and shape it with **three sliders**.
+Pick a **look** at the top, type your word (or, in Words, a paragraph), choose a font, and shape it with **three sliders**.
 **Grow again** gives a new growth with the same settings. **Export** saves an image, a vector or a 15-second video.
 
 | Look | What happens | Sliders |
@@ -14,6 +14,7 @@ Pick a **look** at the top, type your word, choose a font, and shape it with **t
 | **Veins** | Branches race out from the word into open ground, fork, fuse and fray into fine twigs; the busiest branches grow thickest, with nodes where many meet. | Density · Spread · Nodes |
 | **Roots** | Mycelium grows down from the word like the network under a mushroom, with feathery plumes along the branches. | Density · Depth · Plumes |
 | **Cells** | The colony under a microscope: hyphae as tubes with cell walls, densest in the letters, with tufts at the tips. | Density · Spread · Tufts |
+| **Words** | Write a paragraph: branches grow out of it in every direction and your words flow along them, big on the thick stems, smaller on every branch, dissolving into bare hyphae at the tips. | Density · Spread · Word size |
 
 Veins, Roots and Cells share one growth ("space colonisation", `js/veins.js`): the page is scattered with open ground, every branch tip grows toward the ground nearest it, and ground a branch reaches is used up. Branches are as thick as everything that grows beyond them (the pipe model). Food flows back to the word as light along the branches; click to send a burst.
 
@@ -31,7 +32,7 @@ Keys: Space pause · H hide the panel. Upload your own font with "or upload your
 | `js/app.js` | The five looks (the `LOOKS` object: description, sliders, defaults), canvas loop, microscope, export |
 | `js/geometry.js` | Turns the word and font into the shape the mycelium grows in |
 | `js/hair.js` | Hair |
-| `js/veins.js` | Veins, Roots and Cells |
+| `js/veins.js` | Veins, Roots, Cells and Words |
 | `js/hypha.js` | How a tip turns (smooth arcs) |
 | `js/microscope.js` | Microscope lens |
 | `js/svg.js` | Records the drawing as SVG |

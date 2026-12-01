@@ -37,6 +37,15 @@
       prepare: (S) => S,
       create: (env, S) => createVeinsEngine(env, S, env.geo, "roots"),
     },
+    words: {
+      name: "Words",
+      about: "Your paragraph becomes the mycelium: branches grow out of it in every direction and your words flow along them, big on the thick stems and smaller on every branch, until they dissolve into bare hyphae at the tips.",
+      input: "paragraph",
+      defaults: { density: 0.5, spread: 0.6, extra: 0.5, life: 0.4 },
+      sliders: [slider("density", "Density"), slider("spread", "Spread"), slider("extra", "Word size")],
+      prepare: (S) => S,
+      create: (env, S) => createVeinsEngine(env, S, env.geo, "text"),
+    },
     cells: {
       name: "Cells",
       about: "The colony under a microscope: hyphae drawn as tubes with cell walls, densest in the letters, with tufts of fine hyphae at their tips. Click to send food back toward the word.",
@@ -104,7 +113,11 @@
     env.store = stores[look]; env.t = 0;
     try { await document.fonts.load(`${T.fontWeight} 100px "${T.font}"`); } catch (e) {}
     if (id !== buildId) return;
-    env.geo = L.input === "word" ? buildGeometry({ W: env.W, H: env.H, text: word.text, family: word.font, weight: word.fontWeight, size: 0.85, tracking: 0 }) : null;
+    if (L.input === "paragraph") {   // the paragraph is set as a block of up to 4 lines in the middle
+      const w = para.text.replace(/\s+/g, " ").trim().split(" "), per = Math.ceil(w.join(" ").length / 4), lines = [];
+      let line = ""; for (const x of w) { if (line && (line + " " + x).length > per && lines.length < 3) { lines.push(line); line = x; } else line = line ? line + " " + x : x; } lines.push(line);
+      env.geo = buildGeometry({ W: env.W, H: env.H, text: lines.join("\n"), family: para.font, weight: para.fontWeight, size: 0.42, tracking: 0 });
+    } else env.geo = L.input === "word" ? buildGeometry({ W: env.W, H: env.H, text: word.text, family: word.font, weight: word.fontWeight, size: 0.85, tracking: 0 }) : null;
     engine = L.create(env, S);
     updateTrace();
   }
