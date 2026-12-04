@@ -41,11 +41,13 @@
 
   // ---------- state ----------
   // the word and font are shared by the three word looks, so switching looks keeps your word
+  // typography shared by every look: letter spacing (em), line spacing and alignment (for the word, which can have up to 4 lines)
+  const typo = { tracking: 0, leading: 1, align: "center" };
   const word = { text: "mycelium", font: "Space Grotesk", fontWeight: 700 };
   const para = { text: "Beneath the forest floor a quiet network threads through the dark, joining root to root and tree to tree. It carries water, sugar, warnings and memory. Nothing here grows alone; everything that thrives is connected.", font: "Fraunces", fontWeight: 700 };
   const sliders = {}, stores = {};
   for (const [id, L] of Object.entries(LOOKS)) { sliders[id] = { ...L.defaults }; stores[id] = {}; }
-  let look = "hair", format = "fit", theme = "night", paused = false, panelOpen = true;
+  let look = "hair", format = "wide", theme = "night", paused = false, panelOpen = true;
   const trace = { src: "", opacity: 0.45 };
   const THEMES = { paper: { bg: "#f3f0e8", ink: "#161616" }, night: { bg: "#0d0f0d", ink: "#ebe6d8" } };
   const env = { p: null, W: 800, H: 600, t: 0, dt: 0, pointer: { x: 0, y: 0, active: false, down: false }, store: null, geo: null };
@@ -121,7 +123,7 @@
   // ---------- (re)start the current look ----------
   async function build() {
     const id = ++buildId, L = LOOKS[look], T = typed();
-    const S = Object.assign({}, sliders[look], T, { weight: 1 });
+    const S = Object.assign({}, sliders[look], T, { weight: 1, tracking: typo.tracking });
     L.prepare(S);
     env.store = stores[look]; env.t = 0;
     try { await document.fonts.load(`${T.fontWeight} 100px "${T.font}"`); } catch (e) {}
@@ -130,7 +132,7 @@
       const w = para.text.replace(/\s+/g, " ").trim().split(" "), per = Math.ceil(w.join(" ").length / 4), lines = [];
       let line = ""; for (const x of w) { if (line && (line + " " + x).length > per && lines.length < 3) { lines.push(line); line = x; } else line = line ? line + " " + x : x; } lines.push(line);
       env.geo = buildGeometry({ W: env.W, H: env.H, text: lines.join("\n"), family: para.font, weight: para.fontWeight, size: 0.42, tracking: 0 });
-    } else env.geo = L.input === "word" ? buildGeometry({ W: env.W, H: env.H, text: word.text, family: word.font, weight: word.fontWeight, size: 0.85, tracking: 0 }) : null;
+    } else env.geo = L.input === "word" ? buildGeometry({ W: env.W, H: env.H, text: word.text, family: word.font, weight: word.fontWeight, size: 0.85, tracking: typo.tracking, leading: typo.leading, align: typo.align }) : null;
     engine = L.create(env, S);
     updateTrace();
   }
@@ -227,15 +229,6 @@
       const t = document.createElement("textarea"); t.id = "in-text"; t.rows = L.input === "paragraph" ? 5 : 2; t.value = T.text; t.spellcheck = false;
       t.addEventListener("input", () => { T.text = L.input === "word" ? t.value.split("\n").slice(0, 4).join("\n") : t.value; writeHash(); regrowSoon(); });
       box.appendChild(field(L.input === "paragraph" ? "Your paragraph" : "Your word", t, "in-text"));
-      const row = document.createElement("div"); row.className = "row";
-      const fs = document.createElement("select"); fs.id = "in-font";
-      for (const f of FONTS) { const o = document.createElement("option"); o.value = f; o.textContent = f; fs.appendChild(o); }
-      fs.value = T.font; fs.addEventListener("change", () => { T.font = fs.value; regrowSoon(); });
-      const ws = document.createElement("select"); ws.id = "in-weight";
-      for (const [v, n] of [[300, "Light"], [400, "Regular"], [700, "Bold"], [900, "Black"]]) { const o = document.createElement("option"); o.value = v; o.textContent = n; ws.appendChild(o); }
-      ws.value = T.fontWeight; ws.addEventListener("change", () => { T.fontWeight = +ws.value; regrowSoon(); });
-      row.append(field("Font", fs, "in-font"), field("Weight", ws, "in-weight")); box.appendChild(row);
-      fontUpload(box);
     }
     for (const c of L.sliders) {
       const id = "s-" + c.key, row = document.createElement("div"); row.className = "range";
@@ -246,6 +239,42 @@
     }
     const again = document.createElement("button"); again.type = "button"; again.className = "btn"; again.textContent = "Grow again";
     again.addEventListener("click", build); box.appendChild(again);
+    renderTypo();
+  }
+  // ---------- typography: font, weight, letter spacing, line spacing, alignment ----------
+  function renderTypo() {
+    const box = $("#typo"), L = LOOKS[look], T = typed();
+    box.innerHTML = "<h3>Typography</h3>";
+    {
+      const row = document.createElement("div"); row.className = "row";
+      const fs = document.createElement("select"); fs.id = "in-font";
+      for (const f of FONTS) { const o = document.createElement("option"); o.value = f; o.textContent = f; fs.appendChild(o); }
+      fs.value = T.font; fs.addEventListener("change", () => { T.font = fs.value; regrowSoon(); });
+      const ws = document.createElement("select"); ws.id = "in-weight";
+      for (const [v, n] of [[300, "Light"], [400, "Regular"], [700, "Bold"], [900, "Black"]]) { const o = document.createElement("option"); o.value = v; o.textContent = n; ws.appendChild(o); }
+      ws.value = T.fontWeight; ws.addEventListener("change", () => { T.fontWeight = +ws.value; regrowSoon(); });
+      row.append(field("Font", fs, "in-font"), field("Weight", ws, "in-weight")); box.appendChild(row);
+      fontUpload(box);
+    }
+    const range = (id, label, min, max, step, val, fmt, set) => {
+      const row = document.createElement("div"); row.className = "range";
+      const inp = document.createElement("input"); inp.type = "range"; inp.id = id; inp.min = min; inp.max = max; inp.step = step; inp.value = val;
+      const out = document.createElement("output"); out.textContent = fmt(val);
+      inp.addEventListener("input", () => { set(+inp.value); out.textContent = fmt(+inp.value); regrowSoon(); });
+      row.append(inp, out); box.appendChild(field(label, row, id));
+    };
+    range("t-track", "Letter spacing", -0.1, 0.6, 0.01, typo.tracking, (v) => (v >= 0 ? "+" : "") + Math.round(v * 100) + "%", (v) => (typo.tracking = v));
+    if (L.input === "word") {   // the word can be set on up to 4 lines (press Enter in the word box)
+      range("t-lead", "Line spacing", 0.7, 2, 0.05, typo.leading, (v) => v.toFixed(2) + "×", (v) => (typo.leading = v));
+      const seg = document.createElement("div"); seg.className = "seg"; seg.id = "t-align";
+      for (const [v, n] of [["left", "Left"], ["center", "Centre"], ["right", "Right"]]) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.classList.toggle("on", typo.align === v);
+        b.addEventListener("click", () => { typo.align = v; for (const x of seg.children) x.classList.toggle("on", x === b); regrowSoon(); });
+        seg.appendChild(b);
+      }
+      box.appendChild(field("Alignment", seg, "t-align"));
+      const n = document.createElement("p"); n.className = "note"; n.textContent = "Line spacing and alignment show when your word has more than one line (press Enter in the word box)."; box.appendChild(n);
+    }
   }
   function traceControls(box) {
     const file = document.createElement("input"); file.type = "file"; file.accept = "image/*"; file.hidden = true; box.appendChild(file);
@@ -320,9 +349,9 @@
     return types.find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
   }
   async function recordVideo(k4, secs = 15) {
-    const btn = $("#export");
+    const btn = $("#rec");
     if (!window.MediaRecorder || !$("#canvas-host canvas").captureStream) { say("This browser can't record video. Try Chrome, Edge, Firefox or Safari."); return; }
-    if (k4 && format !== "wide") { format = "wide"; $("#format").value = "wide"; resize(); }
+    if (k4 && format !== "wide") { format = "wide"; syncSeg(); resize(); }
     const type = pickType(k4), ext = type.startsWith("video/mp4") ? "mp4" : "webm";
     await build();
     if (paused) paused = false;
@@ -337,7 +366,7 @@
       if (film) { film = null; micro.on = false; updateLensUI(); }
       clearInterval(rec.timer); rec = null; stream.getTracks().forEach((t) => t.stop());
       if (k4) env.p.pixelDensity(Math.min(2, window.devicePixelRatio || 1));
-      btn.classList.remove("recording"); btn.textContent = "Export";
+      btn.classList.remove("recording"); btn.textContent = "Record video";
       download(fileBase() + "-" + secs + "s" + (k4 ? "-4k" : "") + "." + ext, new Blob(chunks, { type: (type || "video/webm").split(";")[0] }));
     };
     const t0 = performance.now();
@@ -350,10 +379,14 @@
   function stopVideo() { if (rec && rec.mr.state !== "inactive") rec.mr.stop(); }
 
   // ---------- wiring ----------
+  function syncSeg() {
+    for (const b of document.querySelectorAll("[data-theme]")) b.classList.toggle("on", b.dataset.theme === theme);
+    for (const b of document.querySelectorAll("[data-format]")) b.classList.toggle("on", b.dataset.format === format);
+  }
   function bindGlobal() {
     for (const b of document.querySelectorAll("#looks button")) b.addEventListener("click", () => { if (b.dataset.look === look) return; look = b.dataset.look; writeHash(); renderLooks(); renderControls(); build(); });
-    $("#format").addEventListener("change", (e) => { format = e.target.value; resize(); });
-    $("#theme").addEventListener("click", () => { theme = theme === "night" ? "paper" : "night"; document.body.dataset.theme = theme; $("#theme").textContent = theme === "night" ? "Light background" : "Dark background"; updateTrace(); });
+    for (const b of document.querySelectorAll("[data-theme]")) b.addEventListener("click", () => { theme = b.dataset.theme; document.body.dataset.theme = theme; syncSeg(); updateTrace(); });
+    for (const b of document.querySelectorAll("[data-format]")) b.addEventListener("click", () => { if (rec) return; format = b.dataset.format; syncSeg(); resize(); });
     $("#lens").addEventListener("click", toggleMicroscope);
     $("#lens-style").addEventListener("change", (e) => { micro.style = e.target.value; });
     $("#toggle").addEventListener("click", () => {
@@ -361,14 +394,10 @@
       $("#toggle").textContent = panelOpen ? "Hide panel" : "Show panel"; $("#toggle").setAttribute("aria-expanded", panelOpen);
       setTimeout(resize, 30);
     });
-    // one Export button opens a short menu
-    const menu = $("#export-menu");
-    $("#export").addEventListener("click", (e) => { e.stopPropagation(); if (rec) { stopVideo(); return; } menu.hidden = !menu.hidden; });
-    document.addEventListener("click", () => { menu.hidden = true; });
-    for (const b of menu.querySelectorAll("button")) b.addEventListener("click", () => {
-      menu.hidden = true;
-      ({ png: exportPNG, svg: exportSVG, video: () => recordVideo(false), video30: () => recordVideo(false, 30), video4k: () => recordVideo(true), video4k30: () => recordVideo(true, 30), film: askFilm })[b.dataset.x]();
-    });
+    $("#svg").addEventListener("click", exportSVG);
+    $("#png").addEventListener("click", exportPNG);
+    $("#rec").addEventListener("click", () => { if (rec) { stopVideo(); return; } recordVideo($("#rec-q").value === "4k", +$("#rec-len").value); });
+    $("#film").addEventListener("click", askFilm);
     document.addEventListener("keydown", (e) => {
       if (e.target.closest("textarea, input, select")) return;
       if (e.key === " ") { e.preventDefault(); paused = !paused; }
@@ -376,5 +405,5 @@
     });
   }
 
-  readHash(); document.body.dataset.theme = theme; renderLooks(); renderControls(); bindGlobal(); updateLensUI();
+  readHash(); document.body.dataset.theme = theme; renderLooks(); renderControls(); bindGlobal(); syncSeg(); updateLensUI();
 })();

@@ -35,7 +35,7 @@ function createTextColonyEngine(env, S) {
       tick++;
       const born = [], alive = [];
       for (const tp of tips) {
-        const ch = text[tp.i % text.length], w = adv(ch) * tp.size * 1.05;
+        const ch = text[tp.i % text.length], w = (adv(ch) * 1.05 + (S.tracking || 0)) * tp.size;
         // turn gently; steer away from ground other threads hold; lean outward from the spore
         tp.turn = tp.turn * 0.85 + (Math.random() - 0.5) * 0.035; let h = tp.h + tp.turn;
         let rx = 0, ry = 0, crowd = 0, hit = false;

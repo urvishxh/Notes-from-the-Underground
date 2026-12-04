@@ -58,6 +58,8 @@ select option { background: var(--panel); color: var(--ink); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
 .btn.primary { background: var(--accent); color: var(--panel); border-color: var(--accent); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#typo { display: grid; gap: 12px; margin-top: 4px; }
+#typo h3 { margin-bottom: 0; }
 #rec.recording { background: #b3261e; border-color: #b3261e; color: #fff; }
 #save-note { font-size: 12px; color: var(--soft); min-height: 1em; margin: 0; }
 .keys { font: 11px var(--mono); color: var(--soft); margin: 4px 0 0; }
@@ -90,6 +92,14 @@ select option { background: var(--panel); color: var(--ink); }
 .upload-line { margin: -6px 0 0; font-size: 12px; }
 .link { color: var(--soft); text-decoration: underline; cursor: pointer; }
 .link:hover { color: var(--ink); }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; }
+.seg button { font: 500 12.5px var(--sans); color: var(--soft); background: none; border: 0; padding: 7px 6px; border-radius: 999px; cursor: pointer; }
+.seg button.on { background: var(--ink); color: var(--panel); }
+#typo { display: grid; gap: 12px; margin-top: 4px; }
+#typo h3 { margin-bottom: 0; }
+#rec.recording { background: #b3261e; border-color: #b3261e; color: #fff; }
+#panel h3 { margin-top: 18px; }
 </style>
 </head>
 <body data-theme="night">
@@ -101,26 +111,12 @@ select option { background: var(--panel); color: var(--ink); }
     <button type="button" role="tab" data-look="colony">Colony</button>
   </nav>
   <span class="spacer"></span>
-  <div class="export-wrap">
-    <button type="button" class="pill solid" id="export" aria-haspopup="menu">Export</button>
-    <div id="export-menu" role="menu" hidden>
-      <button type="button" role="menuitem" data-x="png">Image <span>PNG, high resolution</span></button>
-      <button type="button" role="menuitem" data-x="svg">Vector <span>SVG, for Illustrator</span></button>
-      <button type="button" role="menuitem" data-x="video">Video <span>15 s, HD</span></button>
-      <button type="button" role="menuitem" data-x="video30">Video 30 s <span>30 s, HD</span></button>
-      <button type="button" role="menuitem" data-x="film">Close-up film <span>30 s · click a letter, it films itself</span></button>
-      <button type="button" role="menuitem" data-x="video4k">Video 4K <span>15 s, 3840 × 2160, 16:9</span></button>
-      <button type="button" role="menuitem" data-x="video4k30">Video 4K, 30 s <span>30 s, 3840 × 2160, 16:9</span></button>
-    </div>
-  </div>
   <button type="button" class="pill" id="toggle" aria-controls="panel" aria-expanded="true">Hide panel</button>
 </header>
 <div class="app">
   <main id="stage">
     <div id="canvas-host"><img id="trace" alt="" aria-hidden="true" hidden></div>
     <div class="toolbar">
-      <select id="format" aria-label="Format"><option value="fit">Fit screen</option><option value="wide">16:9</option><option value="a4">A4</option><option value="square">Square</option></select>
-      <button type="button" class="pill" id="theme">Light background</button>
       <button type="button" class="pill" id="lens">Microscope</button>
       <select id="lens-style" aria-label="Lens style" hidden><option value="tubes">Tubes</option><option value="fibres">Fibres</option><option value="glow">Glow</option><option value="ink">Ink</option><option value="plain">Plain</option></select>
       <span id="lens-hint"></span>
@@ -130,6 +126,20 @@ select option { background: var(--panel); color: var(--ink); }
   <aside id="panel" aria-label="Controls">
     <p id="about"></p>
     <div id="controls"></div>
+    <div id="typo"></div>
+    <h3>Theme</h3>
+    <div class="seg" role="group" aria-label="Theme"><button type="button" data-theme="night">Light on dark</button><button type="button" data-theme="paper">Dark on light</button></div>
+    <h3>Canvas size</h3>
+    <div class="seg" role="group" aria-label="Canvas size"><button type="button" data-format="wide">16:9</button><button type="button" data-format="a4">A4 portrait</button><button type="button" data-format="square">Square</button></div>
+    <h3>Export</h3>
+    <div class="row"><button type="button" class="btn" id="svg">Save SVG</button><button type="button" class="btn" id="png">Save PNG</button></div>
+    <div class="row">
+      <div class="field"><label for="rec-len">Video length</label><select id="rec-len"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30" selected>30 seconds</option></select></div>
+      <div class="field"><label for="rec-q">Resolution</label><select id="rec-q"><option value="hd">HD</option><option value="4k">4K · 3840 × 2160</option></select></div>
+    </div>
+    <button type="button" class="btn primary" id="rec">Record video</button>
+    <button type="button" class="btn" id="film">Close-up film (30 s, click a letter)</button>
+    <p class="keys">Space pause · H hide the panel</p>
   </aside>
 </div>
 <script src="lib/p5.min.js"></script>

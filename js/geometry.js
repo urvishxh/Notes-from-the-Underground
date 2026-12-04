@@ -6,7 +6,7 @@
 //   letters          each letter with its grid cells { x, y, depth } (depth = steps from the outline)
 //   drawText(ctx)    draws the word (used for the faint letter guide on screen)
 // Up to 4 lines (press Enter in the word box).
-function buildGeometry({ W, H, text, family, weight, size, tracking = 0 }) {
+function buildGeometry({ W, H, text, family, weight, size, tracking = 0, leading = 1, align = "center" }) {
   const lines = String(text || "").split("\n").map((s) => s.replace(/\s+$/, "")).filter((s, i, a) => s.length || a.length === 1).slice(0, 4);
   if (!lines.length || !lines.some((s) => s.trim())) lines.splice(0, lines.length, "mycelium");
   const font = (fs) => `${weight} ${fs}px "${family}", sans-serif`;
@@ -16,14 +16,15 @@ function buildGeometry({ W, H, text, family, weight, size, tracking = 0 }) {
   const m100 = lines.map((s) => mc.measureText(s || " "));
   const maxW = Math.max(...m100.map((m, i) => m.width + tracking * 100 * Math.max(0, lines[i].length - 1)), 1);   // tracking: extra space between letters, in em
   const asc100 = Math.max(...m100.map((m) => m.actualBoundingBoxAscent || 72)), des100 = Math.max(...m100.map((m) => m.actualBoundingBoxDescent || 20));
-  const lineH100 = asc100 + des100 + 14;
+  const lineH100 = (asc100 + des100 + 14) * leading;   // leading: line spacing
   const fs = Math.max(12, Math.min((W * 0.88 * size) / maxW, (H * 0.8 * size) / (lineH100 * lines.length - 14)) * 100);
   mc.font = font(fs);
   const k = fs / 100, asc = asc100 * k, lineH = lineH100 * k, blockH = lineH * lines.length - 14 * k;
   const top = (H - blockH) / 2;
   const placed = [];   // { ch, x, y } baseline positions, per glyph
   lines.forEach((s, li) => {
-    const w = mc.measureText(s).width + tracking * fs * Math.max(0, s.length - 1), x0 = (W - w) / 2, y = top + asc + li * lineH;
+    const w = mc.measureText(s).width + tracking * fs * Math.max(0, s.length - 1), bw = maxW * k + tracking * fs * Math.max(...lines.map((l) => l.length - 1)), bl = (W - bw) / 2;
+    const x0 = align === "left" ? bl : align === "right" ? bl + bw - w : (W - w) / 2, y = top + asc + li * lineH;
     for (let i = 0; i < s.length; i++) {
       const ch = s[i]; if (!ch.trim()) continue;
       placed.push({ ch, x: x0 + mc.measureText(s.slice(0, i)).width + tracking * fs * i, y });

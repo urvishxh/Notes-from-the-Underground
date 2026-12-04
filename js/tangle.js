@@ -30,7 +30,7 @@ function createTangleEngine(env, S) {
       let i = (Math.random() * text.length) | 0; while (text[i] !== " " && i < text.length - 1) i++; i++;
       const born0 = t0 + Math.random() * (2 + 4 * spread);
       for (let n = 0; n < letters; n++) {
-        const ch = text[i % text.length], w = adv(ch) * size * 1.05;
+        const ch = text[i % text.length], w = (adv(ch) * 1.05 + (S.tracking || 0)) * size;
         // the turn drifts slowly: curves, the odd loop, then straight again
         turn = turn * 0.9 + (Math.random() - 0.5) * 0.07;
         h += turn * (w / 7);
