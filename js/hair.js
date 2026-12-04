@@ -41,13 +41,14 @@ function createHairEngine(env, S, geo) {
     if (pts.length > 3) out.push({ pts, w, a, born, dur: 0.6 + pts.length * 0.012, kids: [] });
   }
   // a fan: one hair that grows outward and splits into finer, fainter hairs; returns the first hair
+  let intoCounter = false;   // while true, fans may grow into the letters' holes (counters)
   function fan(out, x, y, ang, len, w, a, born, depth, parent) {
     const pts = [[x, y]]; let h = ang, turn = 0;
     const n = Math.max(3, Math.round(len / STEP));
     for (let s = 0; s < n; s++) {
       turn = turn * 0.8 + (Math.random() - 0.5) * curl * 0.8; h += turn;
       x += Math.cos(h) * STEP; y += Math.sin(h) * STEP;
-      if (x < 0 || y < 0 || x > W || y > H || counter(x, y)) break;
+      if (x < 0 || y < 0 || x > W || y > H || (!intoCounter && counter(x, y)) || (intoCounter && !counter(x, y) && s > 2)) break;
       pts.push([x, y]);
     }
     if (pts.length < 2) return null;
@@ -74,6 +75,16 @@ function createHairEngine(env, S, geo) {
     for (let k = 0; k < 2 + Math.round(4 * dens); k++) { const c = (deep.length ? deep : cells)[(Math.random() * (deep.length || cells.length)) | 0]; feltHair(word, c.x, c.y, Math.round(p.random(60, 160)), p.random(0.8, 1.3), 0.35, at + Math.random() * 1.2); }
     const edge = cells.filter((c) => c.depth === 0);
     for (const c of edge) if (Math.random() < 0.25) { const d = outward(c); if (d !== null) letterEdges.push({ x: c.x, y: c.y, d }); }
+    // counters (the holes of e, o, P…): a few fine strands grow in from the inner edge, lighter than the letter
+    // so the hole still reads
+    const inner = [];
+    for (const c of edge) { let ox = 0, oy = 0; for (let d = 0; d < 12; d++) { const a = (d / 12) * 6.283, cx = Math.cos(a), cy = Math.sin(a); if (counter(c.x + cx * f * 0.03, c.y + cy * f * 0.03)) { ox += cx; oy += cy; } } if (ox || oy) inner.push({ x: c.x, y: c.y, d: Math.atan2(oy, ox) }); }
+    intoCounter = true;
+    for (let k = 0; k < Math.round(inner.length * (0.05 + 0.1 * fluff)); k++) {
+      const c = inner[(Math.random() * inner.length) | 0];
+      fan(word, c.x, c.y, c.d + p.random(-0.7, 0.7), f * p.random(0.05, 0.16), p.random(0.4, 0.7), p.random(0.15, 0.3), at + 2 + Math.random() * 3, 2, null);
+    }
+    intoCounter = false;
     const nKnots = Math.max(1, Math.round((edge.length * geo.cell / f) * (0.08 + 0.4 * fluff)));
     for (let k = 0; k < nKnots && edge.length; k++) {
       const c = edge[(Math.random() * edge.length) | 0], dir = outward(c); if (dir === null) continue;
