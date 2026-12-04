@@ -413,6 +413,14 @@
     for (const b of document.querySelectorAll("[data-format]")) b.classList.toggle("on", b.dataset.format === format);
   }
   function bindGlobal() {
+    // intro: shown on the first visit; About brings it back
+    const intro = $("#intro"); let seen = null; try { seen = localStorage.getItem("ml-intro"); } catch (e) {}
+    intro.hidden = !!seen;
+    const closeIntro = () => { intro.hidden = true; try { localStorage.setItem("ml-intro", "1"); } catch (e) {} };
+    $("#intro-go").addEventListener("click", closeIntro);
+    intro.addEventListener("click", (e) => { if (e.target === intro) closeIntro(); });
+    $("#about-btn").addEventListener("click", () => { intro.hidden = false; });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !intro.hidden) closeIntro(); });
     // sections remember whether you left them open (Export starts open)
     for (const d of document.querySelectorAll("details.sec")) {
       let v = null; try { v = localStorage.getItem("ml-" + d.id); } catch (e) {}

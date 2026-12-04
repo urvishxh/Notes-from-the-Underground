@@ -107,6 +107,17 @@ details.sec > summary::after { content: "+"; font: 400 16px var(--mono); color: 
 details.sec[open] > summary::after { content: "–"; }
 details.sec > *:not(summary) { margin-top: 10px; }
 .sec-body { display: grid; gap: 10px; }
+
+/* intro */
+#intro { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); overflow-y: auto; }
+#intro[hidden] { display: none; }
+.intro-card { max-width: 620px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 36px 40px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.intro-kicker { font: 500 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); margin: 0 0 8px; }
+.intro-card h2 { font: 400 34px/1.15 "IBM Plex Serif", serif; margin: 0 0 18px; }
+.intro-card p { margin: 0 0 14px; line-height: 1.6; }
+.intro-lab { color: var(--soft); border-top: 1px dashed var(--line); padding-top: 14px; margin-top: 18px !important; }
+#intro-go { margin-top: 8px; padding: 11px 22px; }
+@media (max-width: 600px) { .intro-card { padding: 24px 20px; } .intro-card h2 { font-size: 26px; } }
 </style>
 </head>
 <body data-theme="night">
@@ -121,8 +132,21 @@ details.sec > *:not(summary) { margin-top: 10px; }
     <button type="button" role="tab" data-look="colony">Colony</button>
   </nav>
   <span class="spacer"></span>
+  <button type="button" class="pill" id="about-btn">About</button>
   <button type="button" class="pill" id="toggle" aria-controls="panel" aria-expanded="true">Hide panel</button>
 </header>
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+  <div class="intro-card">
+    <p class="intro-kicker">Mycelium Lab</p>
+    <h2 id="intro-title">The Hidden Network</h2>
+    <p>Beneath every forest lies a living web called mycelium: countless thread-like hyphae, each finer than a hair, weaving through the soil. Mushrooms are only its fruit; the real organism is underground, and it can stretch for kilometres.</p>
+    <p>Mycelium keeps the forest alive. It breaks down fallen leaves and dead wood, turning what has died into fresh soil. It also partners with almost every tree. Wrapping around their roots, it brings them water and minerals they couldn't reach alone, and in return the trees feed it sugar made from sunlight.</p>
+    <p>Through these connections, nutrients can travel between trees: from tall, sunlit giants to seedlings in the shade. Some research suggests the network may even carry warning signals between plants. It holds the soil together and stores carbon deep underground.</p>
+    <p>Nothing in a forest grows alone. Mycelium is the quiet infrastructure of connection: recycling, sharing and linking life into a single living community.</p>
+    <p class="intro-lab">This lab lets type grow the way mycelium does. Pick a look, write a word, and watch it branch, connect, decay and come alive.</p>
+    <button type="button" class="btn primary" id="intro-go">Enter the lab</button>
+  </div>
+</div>
 <div class="app">
   <main id="stage">
     <div id="canvas-host"><img id="trace" alt="" aria-hidden="true" hidden></div>

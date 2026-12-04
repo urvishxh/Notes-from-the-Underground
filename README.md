@@ -3,6 +3,8 @@
 Grow mycelium through type. A simple tool for designers, students and anyone curious about how fungi grow.
 Plain HTML + JavaScript, no build step. p5.js 1.9.4 (instance mode) runs the canvas.
 
+An intro, **The Hidden Network**, explains what mycelium does in the forest. It opens on the first visit, and **About** in the top bar brings it back.
+
 ## How it works
 
 Pick a **look** at the top, type your word (or, in Words, a paragraph), choose a font, and shape it with **three sliders**.
