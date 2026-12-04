@@ -244,7 +244,7 @@
   // ---------- typography: font, weight, letter spacing, line spacing, alignment ----------
   function renderTypo() {
     const box = $("#typo"), L = LOOKS[look], T = typed();
-    box.innerHTML = "<h3>Typography</h3>";
+    box.innerHTML = "";
     {
       const row = document.createElement("div"); row.className = "row";
       const fs = document.createElement("select"); fs.id = "in-font";
@@ -384,6 +384,12 @@
     for (const b of document.querySelectorAll("[data-format]")) b.classList.toggle("on", b.dataset.format === format);
   }
   function bindGlobal() {
+    // sections remember whether you left them open (Export starts open)
+    for (const d of document.querySelectorAll("details.sec")) {
+      let v = null; try { v = localStorage.getItem("ml-" + d.id); } catch (e) {}
+      d.open = v === null ? d.id === "sec-export" : v === "1";
+      d.addEventListener("toggle", () => { try { localStorage.setItem("ml-" + d.id, d.open ? "1" : "0"); } catch (e) {} });
+    }
     for (const b of document.querySelectorAll("#looks button")) b.addEventListener("click", () => { if (b.dataset.look === look) return; look = b.dataset.look; writeHash(); renderLooks(); renderControls(); build(); });
     for (const b of document.querySelectorAll("[data-theme]")) b.addEventListener("click", () => { theme = b.dataset.theme; document.body.dataset.theme = theme; syncSeg(); updateTrace(); });
     for (const b of document.querySelectorAll("[data-format]")) b.addEventListener("click", () => { if (rec) return; format = b.dataset.format; syncSeg(); resize(); });
