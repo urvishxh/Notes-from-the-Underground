@@ -11,8 +11,9 @@ Pick a **look** at the top, type your word (or, in Words, a paragraph), choose a
 | Look | What happens | Sliders |
 |---|---|---|
 | **Hair** | Letters woven from fine hyphae; the web keeps growing out over the page, breathing and swaying, and messages light the threads. Hover or click to send a message. | Density · Spread over the page · Life |
-| **Decay** | The word starts solid; hyphae spread inside the letters and digest them wherever they pass, until only the web remains. | Spores · Appetite · What remains |
+| **Decay** | A full life cycle: hyphae digest the solid letters into mycelium structures, strands spread over the page, then retreat back to where they began, and what is left decomposes into the page. | Spores · Appetite · Spread over the page |
 | **Material** | The letters grow like mycelium bricks: from a few points the fungus fills each letter as white felt, with a fuzzy skin, then compacts into a solid object. | Density · Growth speed · Fuzz |
+| **Network** | No type: spores germinate on a blank page and the mycelium spreads, branches and fuses into one network, then stays alive as messages ripple through the threads. Hover or click to send one. | Spores · Branching · Messages |
 | **Words** | Your paragraph becomes hair-like hyphae: threads of your words wander, curl and cross, tangling into a dense mass with long tendrils trailing out. Click to start a new tangle. | Threads · Spread · Word size |
 | **Colony** | The same paragraph grown by the rules of mycelium (compare with Words): threads of text germinate from one spore, grow only at their tips, branch (each branch carries on with the next word, also further back along a thread), avoid each other, fuse when they meet, and spread outward. Click to drop a new spore. | Branching · Spread · Word size |
 
@@ -33,6 +34,7 @@ Keys: Space pause · H hide the panel. Upload your own font with "or upload your
 | `js/geometry.js` | Turns the word and font into the shape the mycelium grows in |
 | `js/hair.js` | Hair |
 | `js/materials.js` | Decay and Material |
+| `js/network.js` | Network |
 | `js/tangle.js` | Words |
 | `js/textcolony.js` | Colony |
 | `js/hypha.js` | How a tip turns (smooth arcs) |

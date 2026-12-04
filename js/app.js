@@ -21,10 +21,10 @@
     },
     decay: {
       name: "Decay",
-      about: "The word starts solid. Spores land on it and hyphae spread inside the letters, digesting them wherever they pass, until only the web that consumed the word remains.",
+      about: "A full life cycle: hyphae digest the solid letters into mycelium structures, strands spread out over the page, then retreat back to where they began, and what is left decomposes into the page.",
       input: "word",
       defaults: { density: 0.5, spread: 0.5, extra: 0.5, life: 0.4 },
-      sliders: [slider("density", "Spores"), slider("spread", "Appetite"), slider("extra", "What remains")],
+      sliders: [slider("density", "Spores"), slider("spread", "Appetite"), slider("extra", "Spread over the page")],
       prepare: (S) => S,
       create: (env, S) => createMaterialEngine(env, S, env.geo, "decay"),
     },
@@ -36,6 +36,15 @@
       sliders: [slider("density", "Density"), slider("spread", "Growth speed"), slider("extra", "Fuzz")],
       prepare: (S) => S,
       create: (env, S) => createMaterialEngine(env, S, env.geo, "material"),
+    },
+    network: {
+      name: "Network",
+      about: "No type: spores germinate on a blank page and the mycelium spreads, branches and fuses until the page is one network. Then it stays alive: messages ripple through the threads, splitting at every fork. Hover or click to send one.",
+      input: "none",
+      defaults: { density: 0.4, spread: 0.5, extra: 0.6, life: 0.6 },
+      sliders: [slider("density", "Spores"), slider("spread", "Branching"), slider("extra", "Messages")],
+      prepare: (S) => S,
+      create: (env, S) => createNetworkLiveEngine(env, S),
     },
     words: {
       name: "Words",
@@ -243,7 +252,7 @@
       for (const [t, cmd] of [["Undo last point", "undo"], ["Clear all", "clear"]]) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t; b.addEventListener("click", () => engine && engine.command(cmd)); row.appendChild(b); }
       box.appendChild(row);
       traceControls(box);
-    } else {
+    } else if (L.input !== "none") {
       const t = document.createElement("textarea"); t.id = "in-text"; t.rows = L.input === "paragraph" ? 5 : 2; t.value = T.text; t.spellcheck = false;
       t.addEventListener("input", () => { T.text = L.input === "word" ? t.value.split("\n").slice(0, 4).join("\n") : t.value; writeHash(); regrowSoon(); });
       box.appendChild(field(L.input === "paragraph" ? "Your paragraph" : "Your word", t, "in-text"));
@@ -263,6 +272,8 @@
   function renderTypo() {
     const box = $("#typo"), L = LOOKS[look], T = typed();
     box.innerHTML = "";
+    $("#sec-typo").hidden = L.input === "none";   // no type, no typography
+    if (L.input === "none") return;
     {
       const row = document.createElement("div"); row.className = "row";
       const fs = document.createElement("select"); fs.id = "in-font";
