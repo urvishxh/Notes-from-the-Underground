@@ -55,15 +55,6 @@
       prepare: (S) => S,
       create: (env, S) => createFruitingEngine(env, S),
     },
-    neural: {
-      name: "Neural",
-      about: "How an AI makes connections, as a diagram (not a real AI running here): your sentence is split into tokens, words attend to each other (arcs), a signal rises through layers of connected units, and over many passes the useful connections strengthen while the rest fade. Click to send a pass.",
-      input: "sentence",
-      defaults: { density: 0.5, spread: 0.6, extra: 0.5, life: 0.5 },
-      sliders: [slider("density", "Layers"), slider("spread", "Attention"), slider("extra", "Training speed")],
-      prepare: (S) => S,
-      create: (env, S) => createNeuralEngine(env, S),
-    },
     colony: {
       name: "Colony",
       about: "Your paragraph grows by the rules of mycelium: threads of words germinate from one spore, grow only at their tips, branch (each branch carries on with the next word), avoid each other, fuse when they meet, and spread outward as a ring. Click to drop a new spore.",
