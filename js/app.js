@@ -46,6 +46,15 @@
       prepare: (S) => S,
       create: (env, S) => createNetworkLiveEngine(env, S),
     },
+    neural: {
+      name: "Neural",
+      about: "How an AI makes connections, as a diagram (not a real AI running here): your sentence is split into tokens, words attend to each other (arcs), a signal rises through layers of connected units, and over many passes the useful connections strengthen while the rest fade. Click to send a pass.",
+      input: "sentence",
+      defaults: { density: 0.5, spread: 0.6, extra: 0.5, life: 0.5 },
+      sliders: [slider("density", "Layers"), slider("spread", "Attention"), slider("extra", "Training speed")],
+      prepare: (S) => S,
+      create: (env, S) => createNeuralEngine(env, S),
+    },
     colony: {
       name: "Colony",
       about: "Your paragraph grows by the rules of mycelium: threads of words germinate from one spore, grow only at their tips, branch (each branch carries on with the next word), avoid each other, fuse when they meet, and spread outward as a ring. Click to drop a new spore.",
@@ -72,7 +81,8 @@
   const env = { p: null, W: 800, H: 600, t: 0, dt: 0, pointer: { x: 0, y: 0, active: false, down: false }, store: null, geo: null };
   let engine = null, buildId = 0;
   const pair = { a: "you", b: "me", font: "Space Grotesk", fontWeight: 700 };
-  const typed = () => (LOOKS[look].input === "paragraph" ? para : LOOKS[look].input === "pair" ? pair : word);
+  const sentence = { text: "the tree feeds the fungus", font: "Roboto Mono", fontWeight: 400 };
+  const typed = () => (LOOKS[look].input === "paragraph" ? para : LOOKS[look].input === "pair" ? pair : LOOKS[look].input === "sentence" ? sentence : word);
 
   // ---------- address: #look/word, so a link opens the same view ----------
   function readHash() {
@@ -266,7 +276,7 @@
     } else if (L.input !== "none") {
       const t = document.createElement("textarea"); t.id = "in-text"; t.rows = L.input === "paragraph" ? 5 : 2; t.value = T.text; t.spellcheck = false;
       t.addEventListener("input", () => { T.text = L.input === "word" ? t.value.split("\n").slice(0, 4).join("\n") : t.value; writeHash(); regrowSoon(); });
-      box.appendChild(field(L.input === "paragraph" ? "Your paragraph" : "Your word", t, "in-text"));
+      box.appendChild(field(L.input === "paragraph" ? "Your paragraph" : L.input === "sentence" ? "Your sentence (up to 10 words)" : "Your word", t, "in-text"));
     }
     for (const c of L.sliders) {
       const id = "s-" + c.key, row = document.createElement("div"); row.className = "range";
