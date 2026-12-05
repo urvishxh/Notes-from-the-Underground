@@ -46,6 +46,15 @@
       prepare: (S) => S,
       create: (env, S) => createNetworkLiveEngine(env, S),
     },
+    meeting: {
+      name: "Meeting",
+      about: "Two words, two colonies. Each word grows its own network; they reach across the space between them and fuse where they meet, and the route that joins them becomes a bridge. Messages then travel back and forth across it. Click to send messages.",
+      input: "pair",
+      defaults: { density: 0.5, spread: 0.6, extra: 0.6, life: 0.6 },
+      sliders: [slider("density", "Threads"), slider("spread", "Reach toward each other"), slider("extra", "Messages")],
+      prepare: (S) => S,
+      create: (env, S) => createMeetingEngine(env, S, env.geo, env.countA),
+    },
     words: {
       name: "Words",
       about: "Your paragraph becomes hair-like hyphae: threads of your words wander, curl and cross each other, tangling into a dense mass with long tendrils trailing out across the page. Click to start a new tangle.",
@@ -74,12 +83,14 @@
   const para = { text: "Beneath the forest floor a quiet network threads through the dark, joining root to root and tree to tree. It carries water, sugar, warnings and memory. Nothing here grows alone; everything that thrives is connected.", font: "Fraunces", fontWeight: 700 };
   const sliders = {}, stores = {};
   for (const [id, L] of Object.entries(LOOKS)) { sliders[id] = { ...L.defaults }; stores[id] = {}; }
+  let loopOn = false, looping = false, seq = null;
   let look = "hair", format = "wide", theme = "night", paused = false, panelOpen = true;
   const trace = { src: "", opacity: 0.45 };
   const THEMES = { paper: { bg: "#f3f0e8", ink: "#161616" }, night: { bg: "#0d0f0d", ink: "#ebe6d8" } };
   const env = { p: null, W: 800, H: 600, t: 0, dt: 0, pointer: { x: 0, y: 0, active: false, down: false }, store: null, geo: null };
   let engine = null, buildId = 0;
-  const typed = () => (LOOKS[look].input === "paragraph" ? para : word);
+  const pair = { a: "you", b: "me", font: "Space Grotesk", fontWeight: 700 };
+  const typed = () => (LOOKS[look].input === "paragraph" ? para : LOOKS[look].input === "pair" ? pair : word);
 
   // ---------- address: #look/word, so a link opens the same view ----------
   function readHash() {
@@ -94,7 +105,7 @@
     const area = $("#stage").getBoundingClientRect();
     const aw = Math.max(200, area.width - 32), ah = Math.max(200, area.height - 70);
     let W = aw, H = ah;
-    const ratio = { a4: 297 / 210, square: 1, wide: 9 / 16 }[format];
+    const ratio = { a4: 297 / 210, square: 1, wide: 9 / 16, vertical: 16 / 9 }[format];
     if (ratio) { W = Math.min(aw, ah / ratio); H = W * ratio; }
     return { W: Math.round(Math.min(W, 1800)), H: Math.round(Math.min(H, 1800)) };
   }
@@ -155,7 +166,10 @@
     env.store = stores[look]; env.t = 0;
     try { await document.fonts.load(`${T.fontWeight} 100px "${T.font}"`); } catch (e) {}
     if (id !== buildId) return;
-    if (L.input === "paragraph") {   // the paragraph is set as a block of up to 4 lines in the middle
+    if (L.input === "pair") {   // two words on one line with a gap between them
+      env.countA = pair.a.replace(/\s+/g, "").length;
+      env.geo = buildGeometry({ W: env.W, H: env.H, text: (pair.a.trim() || "you") + "    " + (pair.b.trim() || "me"), family: pair.font, weight: pair.fontWeight, size: 0.7, tracking: typo.tracking });
+    } else if (L.input === "paragraph") {   // the paragraph is set as a block of up to 4 lines in the middle
       const w = para.text.replace(/\s+/g, " ").trim().split(" "), per = Math.ceil(w.join(" ").length / 4), lines = [];
       let line = ""; for (const x of w) { if (line && (line + " " + x).length > per && lines.length < 3) { lines.push(line); line = x; } else line = line ? line + " " + x : x; } lines.push(line);
       env.geo = buildGeometry({ W: env.W, H: env.H, text: lines.join("\n"), family: para.font, weight: para.fontWeight, size: 0.42, tracking: 0 });
@@ -183,6 +197,13 @@
       if (engine && dt > 0) engine.step(dt);
       p.background(THEMES[theme].bg);
       if (engine) engine.render(lens(p.drawingContext), !micro.on, THEMES[theme].ink);
+      // loop: fade in from the page, grow, fade back out, start again (the length is the video length)
+      if (loopOn && !film) {
+        const Lc = +$("#rec-len").value, a = Math.max(0, 1 - env.t / 0.8, (env.t - (Lc - 1.5)) / 1.5);
+        if (a > 0) { const c = p.drawingContext; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = Math.min(1, a); c.fillStyle = THEMES[theme].bg; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); }
+        if (env.t >= Lc && !looping) { looping = true; build().then(() => { looping = false; }); }
+      }
+      captureFrame(p.drawingContext.canvas);
     };
     let rt;
     p.windowResized = () => { clearTimeout(rt); rt = setTimeout(resize, 200); };
@@ -252,6 +273,14 @@
       for (const [t, cmd] of [["Undo last point", "undo"], ["Clear all", "clear"]]) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t; b.addEventListener("click", () => engine && engine.command(cmd)); row.appendChild(b); }
       box.appendChild(row);
       traceControls(box);
+    } else if (L.input === "pair") {
+      const row = document.createElement("div"); row.className = "row";
+      for (const [k, lab] of [["a", "First word"], ["b", "Second word"]]) {
+        const i = document.createElement("input"); i.type = "text"; i.id = "in-" + k; i.value = pair[k]; i.spellcheck = false;
+        i.addEventListener("input", () => { pair[k] = i.value; regrowSoon(); });
+        row.appendChild(field(lab, i, "in-" + k));
+      }
+      box.appendChild(row);
     } else if (L.input !== "none") {
       const t = document.createElement("textarea"); t.id = "in-text"; t.rows = L.input === "paragraph" ? 5 : 2; t.value = T.text; t.spellcheck = false;
       t.addEventListener("input", () => { T.text = L.input === "word" ? t.value.split("\n").slice(0, 4).join("\n") : t.value; writeHash(); regrowSoon(); });
@@ -355,7 +384,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     say("Saved " + name + ".");
   }
-  const fileBase = () => "mycelium-lab-" + look + (LOOKS[look].input === "word" ? "-" + (word.text.trim() || "word").replace(/\s+/g, "-").toLowerCase() : "") + (micro.on ? "-microscope-" + Math.round(micro.Z) + "x" : "");
+  const fileBase = () => "mycelium-lab-" + look + (LOOKS[look].input === "pair" ? "-" + (pair.a + "-" + pair.b).replace(/\s+/g, "-").toLowerCase() : "") + (LOOKS[look].input === "word" ? "-" + (word.text.trim() || "word").replace(/\s+/g, "-").toLowerCase() : "") + (micro.on ? "-microscope-" + Math.round(micro.Z) + "x" : "");
   function exportPNG() {
     if (!engine) return;
     const k = Math.max(1, Math.min(4, 6000 / Math.max(env.W, env.H)));
@@ -380,11 +409,11 @@
   async function recordVideo(k4, secs = 15) {
     const btn = $("#rec");
     if (!window.MediaRecorder || !$("#canvas-host canvas").captureStream) { say("This browser can't record video. Try Chrome, Edge, Firefox or Safari."); return; }
-    if (k4 && format !== "wide") { format = "wide"; syncSeg(); resize(); }
+    if (k4 && format !== "wide" && format !== "vertical") { format = "wide"; syncSeg(); resize(); }
     const type = pickType(k4), ext = type.startsWith("video/mp4") ? "mp4" : "webm";
     await build();
     if (paused) paused = false;
-    if (k4) env.p.pixelDensity(3840 / env.W);   // drawn at 3840 px wide while recording
+    if (k4) env.p.pixelDensity((format === "vertical" ? 2160 : 3840) / env.W);   // drawn at 4K while recording (2160 × 3840 when vertical)
     const stream = $("#canvas-host canvas").captureStream(30);
     let mr;
     try { mr = new MediaRecorder(stream, { mimeType: type || undefined, videoBitsPerSecond: k4 ? 45e6 : 16e6 }); }
@@ -404,6 +433,35 @@
     say(`Recording ${secs} s${k4 ? " in 4K" : ""}. Keep this tab visible.`);
     mr.start(500);
     if (film) film.t0 = performance.now();
+  }
+  // ---------- frame sequence: stills from one growth, as a strip or a grid ----------
+  async function frameSequence() {
+    if (seq) return;
+    const n = +$("#seq-n").value, len = +$("#rec-len").value, btn = $("#seq");
+    await build(); paused = false;
+    seq = { n, times: Array.from({ length: n }, (_, k) => (len * (k + 1)) / n), frames: [], layout: $("#seq-lay").value, btn };
+    btn.textContent = `Capturing 0 / ${n}`;
+  }
+  function captureFrame(canvas) {
+    if (!seq || env.t < seq.times[seq.frames.length]) return;
+    const c = document.createElement("canvas"); c.width = canvas.width; c.height = canvas.height; c.getContext("2d").drawImage(canvas, 0, 0);
+    seq.frames.push({ c, t: env.t });
+    seq.btn.textContent = `Capturing ${seq.frames.length} / ${seq.n}`;
+    if (seq.frames.length < seq.n) return;
+    // compose: frames in a row (strip) or rows of 3 or 4 (grid), with the time under each
+    const { frames, layout, n } = seq, cols = layout === "strip" ? n : n === 12 ? 4 : 3, rows = Math.ceil(n / cols);
+    const fw = Math.min(frames[0].c.width, layout === "strip" ? 900 : 1400), fh = Math.round(fw * frames[0].c.height / frames[0].c.width);
+    const gap = Math.round(fw * 0.04), label = Math.round(fw * 0.07), pad = gap * 2;
+    const out = document.createElement("canvas"); out.width = pad * 2 + cols * fw + (cols - 1) * gap; out.height = pad * 2 + rows * (fh + label) + (rows - 1) * gap;
+    const x = out.getContext("2d"); x.fillStyle = THEMES[theme].bg; x.fillRect(0, 0, out.width, out.height);
+    x.fillStyle = THEMES[theme].ink; x.font = `${Math.round(label * 0.4)}px "IBM Plex Mono", monospace`; x.textBaseline = "middle";
+    frames.forEach((fr, i) => {
+      const cx = pad + (i % cols) * (fw + gap), cy = pad + Math.floor(i / cols) * (fh + label + gap);
+      x.drawImage(fr.c, cx, cy, fw, fh);
+      const s = Math.round(fr.t); x.fillText(`${String(i + 1).padStart(2, "0")} · 00:${String(s).padStart(2, "0")}`, cx, cy + fh + label / 2);
+    });
+    seq.btn.textContent = "Save frame sequence"; seq = null;
+    out.toBlob((b) => download(fileBase() + `-sequence-${n}-${layout}.png`, b), "image/png");
   }
   function stopVideo() { if (rec && rec.mr.state !== "inactive") rec.mr.stop(); }
 
@@ -441,6 +499,8 @@
     $("#png").addEventListener("click", exportPNG);
     $("#rec").addEventListener("click", () => { if (rec) { stopVideo(); return; } recordVideo($("#rec-q").value === "4k", +$("#rec-len").value); });
     $("#film").addEventListener("click", askFilm);
+    $("#seq").addEventListener("click", frameSequence);
+    $("#loop").addEventListener("change", (e) => { loopOn = e.target.checked; if (loopOn) build(); });
     document.addEventListener("keydown", (e) => {
       if (e.target.closest("textarea, input, select")) return;
       if (e.key === " ") { e.preventDefault(); paused = !paused; }

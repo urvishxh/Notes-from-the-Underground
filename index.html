@@ -48,7 +48,7 @@ h3 { font: 500 10.5px var(--mono); letter-spacing: 0.1em; text-transform: upperc
 .range output { font: 11px var(--mono); text-align: right; color: var(--soft); }
 input[type="range"] { width: 100%; accent-color: var(--ink); }
 input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; }
-select, textarea { font: 14px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: 7px 8px; width: 100%; }
+select, textarea, input[type="text"] { font: 14px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: 7px 8px; width: 100%; }
 textarea { resize: vertical; min-height: 44px; }
 select option { background: var(--panel); color: var(--ink); }
 .btn { font: 500 13px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: 9px 12px; cursor: pointer; text-align: center; }
@@ -128,6 +128,7 @@ details.sec > *:not(summary) { margin-top: 10px; }
     <button type="button" role="tab" data-look="decay">Decay</button>
     <button type="button" role="tab" data-look="material">Material</button>
     <button type="button" role="tab" data-look="network">Network</button>
+    <button type="button" role="tab" data-look="meeting">Meeting</button>
     <button type="button" role="tab" data-look="words">Words</button>
     <button type="button" role="tab" data-look="colony">Colony</button>
   </nav>
@@ -165,7 +166,7 @@ details.sec > *:not(summary) { margin-top: 10px; }
       <div class="seg" role="group" aria-label="Theme"><button type="button" data-theme="night">Light on dark</button><button type="button" data-theme="paper">Dark on light</button></div>
     </details>
     <details class="sec" id="sec-canvas"><summary>Canvas size</summary>
-      <div class="seg" role="group" aria-label="Canvas size"><button type="button" data-format="wide">16:9</button><button type="button" data-format="a4">A4 portrait</button><button type="button" data-format="square">Square</button></div>
+      <div class="seg" role="group" aria-label="Canvas size"><button type="button" data-format="wide">16:9</button><button type="button" data-format="a4">A4 portrait</button><button type="button" data-format="square">Square</button><button type="button" data-format="vertical">9:16</button></div>
     </details>
     <details class="sec" id="sec-export"><summary>Export</summary>
       <div class="sec-body">
@@ -174,8 +175,14 @@ details.sec > *:not(summary) { margin-top: 10px; }
           <div class="field"><label for="rec-len">Video length</label><select id="rec-len"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30" selected>30 seconds</option></select></div>
           <div class="field"><label for="rec-q">Resolution</label><select id="rec-q"><option value="hd">HD</option><option value="4k">4K · 3840 × 2160</option></select></div>
         </div>
+        <div class="field toggle"><input type="checkbox" id="loop"><label for="loop">Loop: fade in, grow, fade out, repeat (the length above)</label></div>
         <button type="button" class="btn primary" id="rec">Record video</button>
         <button type="button" class="btn" id="film">Close-up film (30 s, click a letter)</button>
+        <div class="row">
+          <div class="field"><label for="seq-n">Frame sequence</label><select id="seq-n"><option value="6">6 frames</option><option value="9">9 frames</option><option value="12">12 frames</option></select></div>
+          <div class="field"><label for="seq-lay">Layout</label><select id="seq-lay"><option value="strip">Strip</option><option value="grid">Grid</option></select></div>
+        </div>
+        <button type="button" class="btn" id="seq">Save frame sequence</button>
       </div>
     </details>
     <p class="keys">Space pause · H hide the panel</p>
@@ -189,6 +196,7 @@ details.sec > *:not(summary) { margin-top: 10px; }
 <script src="js/hair.js"></script>
 <script src="js/materials.js"></script>
 <script src="js/network.js"></script>
+<script src="js/meeting.js"></script>
 <script src="js/tangle.js"></script>
 <script src="js/textcolony.js"></script>
 <script src="js/app.js"></script>

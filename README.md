@@ -16,11 +16,12 @@ Pick a **look** at the top, type your word (or, in Words, a paragraph), choose a
 | **Decay** | A full life cycle: hyphae digest the solid letters into mycelium structures, strands spread over the page, then retreat back to where they began, and what is left decomposes into the page. | Spores · Appetite · Spread over the page |
 | **Material** | The letters grow like mycelium bricks: from a few points the fungus fills each letter as white felt, with a fuzzy skin, then compacts into a solid object. | Density · Growth speed · Fuzz |
 | **Network** | No type: spores germinate on a blank page and the mycelium spreads, branches and fuses into one network, then stays alive as messages ripple through the threads. Hover or click to send one. | Spores · Branching · Messages |
+| **Meeting** | Two words, two colonies: each grows its own network, they reach across the gap and fuse, and a few bridges form where they meet; messages then travel across. | Threads · Reach toward each other · Messages |
 | **Words** | Your paragraph becomes hair-like hyphae: threads of your words wander, curl and cross, tangling into a dense mass with long tendrils trailing out. Click to start a new tangle. | Threads · Spread · Word size |
 | **Colony** | The same paragraph grown by the rules of mycelium (compare with Words): threads of text germinate from one spore, grow only at their tips, branch (each branch carries on with the next word, also further back along a thread), avoid each other, fuse when they meet, and spread outward. Click to drop a new spore. | Branching · Spread · Word size |
 
 
-The panel has collapsible sections (click a heading to open or close it; your choice is remembered): your text and the look's three sliders · **Typography** (font, weight, letter spacing; line spacing and alignment for multi-line words) · **Theme** (Light on dark / Dark on light) · **Canvas size** (16:9, A4 portrait, Square) · **Export** (SVG, PNG, video of 10–30 s in HD or 4K, and the Close-up film). Under the canvas: the **Microscope**: it magnifies the artwork; still threads stay hair-fine, and only what is growing or carrying a message changes, in the chosen lens style.
+The panel has collapsible sections (click a heading to open or close it; your choice is remembered): your text and the look's three sliders · **Typography** (font, weight, letter spacing; line spacing and alignment for multi-line words) · **Theme** (Light on dark / Dark on light) · **Canvas size** (16:9, A4 portrait, Square, 9:16 vertical) · **Export** (SVG, PNG, video of 10–30 s in HD or 4K, Loop mode that fades in, grows and fades out so clips repeat seamlessly, a Frame sequence of 6, 9 or 12 stills as a strip or grid, and the Close-up film). Under the canvas: the **Microscope**: it magnifies the artwork; still threads stay hair-fine, and only what is growing or carrying a message changes, in the chosen lens style.
 
 
 **Lens style** (next to the Microscope button, while it is open): how living threads look under the lens: Tubes (default: cell walls, cross-walls, streaming granules), Fibres (the thread opens into a bundle of finer hairs that part as a message passes), Glow (a luminous line with a band of light sliding along), Ink (a stroke that swells where the message is), or Plain (just magnified). Close-up films use the chosen style.
@@ -37,6 +38,7 @@ Keys: Space pause · H hide the panel. Upload your own font with "or upload your
 | `js/hair.js` | Hair |
 | `js/materials.js` | Decay and Material |
 | `js/network.js` | Network |
+| `js/meeting.js` | Meeting |
 | `js/tangle.js` | Words |
 | `js/textcolony.js` | Colony |
 | `js/hypha.js` | How a tip turns (smooth arcs) |
