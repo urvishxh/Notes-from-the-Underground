@@ -1,6 +1,6 @@
 // Mycelium Lab · colony (paragraph): text that grows by the rules of mycelium
 // ------------------------------------------------------------------
-// Compare with Words (tangle), which is tuned to look like a scribbled mass. Here the growth follows
+// The growth follows
 // how a real colony spreads:
 //   spore      a few threads of text germinate from one point in the centre
 //   tip growth each thread grows only at its tip, one letter at a time, turning gently
