@@ -16,6 +16,7 @@ Pick a **look** at the top, type your word (or, in Colony, a paragraph), choose 
 | **Decay** | A full life cycle: hyphae digest the solid letters into mycelium structures, strands spread over the page, then retreat back to where they began, and what is left decomposes into the page. | Spores · Appetite · Spread over the page |
 | **Material** | The letters grow like mycelium bricks: from a few points the fungus fills each letter as white felt, with a fuzzy skin, then compacts into a solid object. | Density · Growth speed · Fuzz |
 | **Network** | No type: spores germinate on a blank page and the mycelium spreads, branches and fuses into one network, then stays alive as messages ripple through the threads. Hover or click to send one. | Spores · Branching · Messages |
+| **Fruiting** | No type: the network beneath a mushroom. Thick cords fan out and sink from one point under the soil, feathery tufts burst out along them, and fine threads search down the page. Then a mushroom forms above, and food flows up the threads to feed it. Click a thread to send some. Best on 9:16. | Cords · Feathering · Reach |
 | **Neural** | How an AI makes connections, as a stylised diagram (not a real AI running): your sentence becomes tokens, attention arcs join words that matter to each other, a signal rises through layers of connected units, and over many passes useful connections strengthen while the rest fade (training). Click to send a pass. | Layers · Attention · Training speed |
 | **Colony** | Your paragraph grown by the rules of mycelium: threads of text germinate from one spore, grow only at their tips, branch (each branch carries on with the next word, also further back along a thread), avoid each other, fuse when they meet, and spread outward. Click to drop a new spore. | Branching · Spread · Word size |
 
@@ -37,6 +38,7 @@ Keys: Space pause · H hide the panel. Upload your own font with "or upload your
 | `js/hair.js` | Hair |
 | `js/materials.js` | Decay and Material |
 | `js/network.js` | Network |
+| `js/fruiting.js` | Fruiting |
 | `js/neural.js` | Neural |
 | `js/textcolony.js` | Colony |
 | `js/hypha.js` | How a tip turns (smooth arcs) |

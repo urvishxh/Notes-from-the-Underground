@@ -46,6 +46,15 @@
       prepare: (S) => S,
       create: (env, S) => createNetworkLiveEngine(env, S),
     },
+    fruiting: {
+      name: "Fruiting",
+      about: "No type: the network beneath a mushroom. From one point under the soil, thick cords fan out and sink, feathery tufts burst out where they find food, and fine threads search down to the bottom of the page. When the network is big enough a mushroom forms above it, and food flows up the threads to feed it. Click a thread to send some. Looks best on 9:16 vertical.",
+      input: "none",
+      defaults: { density: 0.5, spread: 0.5, extra: 0.6, life: 0.5 },
+      sliders: [slider("density", "Cords"), slider("spread", "Feathering"), slider("extra", "Reach")],
+      prepare: (S) => S,
+      create: (env, S) => createFruitingEngine(env, S),
+    },
     neural: {
       name: "Neural",
       about: "How an AI makes connections, as a diagram (not a real AI running here): your sentence is split into tokens, words attend to each other (arcs), a signal rises through layers of connected units, and over many passes the useful connections strengthen while the rest fade. Click to send a pass.",
