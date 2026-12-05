@@ -46,6 +46,15 @@
       prepare: (S) => S,
       create: (env, S) => createNetworkLiveEngine(env, S),
     },
+    bridge: {
+      name: "Bridge",
+      about: "Two words, two trees. Each word grows a branching tree of hyphae on its own side; then fine, cottony strands reach across the gap from both trees and fuse into one woven bridge. Light runs from one word, across the bridge, into the other. Click to send messages.",
+      input: "pair",
+      defaults: { density: 0.5, spread: 0.6, extra: 0.6, life: 0.6 },
+      sliders: [slider("density", "Branching"), slider("spread", "Bridge"), slider("extra", "Messages")],
+      prepare: (S) => S,
+      create: (env, S) => createBridgeEngine(env, S, env.geo, env.countA),
+    },
     colony: {
       name: "Colony",
       about: "Your paragraph grows by the rules of mycelium: threads of words germinate from one spore, grow only at their tips, branch (each branch carries on with the next word), avoid each other, fuse when they meet, and spread outward as a ring. Click to drop a new spore.",
@@ -149,8 +158,8 @@
     try { await document.fonts.load(`${T.fontWeight} 100px "${T.font}"`); } catch (e) {}
     if (id !== buildId) return;
     if (L.input === "pair") {   // two words on one line with a gap between them
-      env.countA = pair.a.replace(/\s+/g, "").length;
-      env.geo = buildGeometry({ W: env.W, H: env.H, text: (pair.a.trim() || "you") + "    " + (pair.b.trim() || "me"), family: pair.font, weight: pair.fontWeight, size: 0.7, tracking: typo.tracking });
+      env.countA = (pair.a.trim() || "you").replace(/\s+/g, "").length;   // the two words sit far apart, a gap between them
+      env.geo = buildGeometry({ W: env.W, H: env.H, text: (pair.a.trim() || "you") + " ".repeat(14) + (pair.b.trim() || "me"), family: pair.font, weight: pair.fontWeight, size: 0.8, tracking: typo.tracking });
     } else if (L.input === "paragraph") {   // the paragraph is set as a block of up to 4 lines in the middle
       const w = para.text.replace(/\s+/g, " ").trim().split(" "), per = Math.ceil(w.join(" ").length / 4), lines = [];
       let line = ""; for (const x of w) { if (line && (line + " " + x).length > per && lines.length < 3) { lines.push(line); line = x; } else line = line ? line + " " + x : x; } lines.push(line);

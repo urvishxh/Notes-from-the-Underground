@@ -16,6 +16,7 @@ Pick a **look** at the top, type your word (or, in Colony, a paragraph), choose 
 | **Decay** | A full life cycle: hyphae digest the solid letters into mycelium structures, strands spread over the page, then retreat back to where they began, and what is left decomposes into the page. | Spores · Appetite · Spread over the page |
 | **Material** | The letters grow like mycelium bricks: from a few points the fungus fills each letter as white felt, with a fuzzy skin, then compacts into a solid object. | Density · Growth speed · Fuzz |
 | **Network** | No type: spores germinate on a blank page and the mycelium spreads, branches and fuses into one network, then stays alive as messages ripple through the threads. Hover or click to send one. | Spores · Branching · Messages |
+| **Bridge** | Two words, two trees: each word grows a branching tree of hyphae on its own side, then fine cottony strands reach across the gap from both trees and fuse into a woven bridge; light runs from one word across the bridge into the other. Click to send messages. | Branching · Bridge · Messages |
 | **Colony** | Your paragraph grown by the rules of mycelium: threads of text germinate from one spore, grow only at their tips, branch (each branch carries on with the next word, also further back along a thread), avoid each other, fuse when they meet, and spread outward. Click to drop a new spore. | Branching · Spread · Word size |
 
 
@@ -36,6 +37,7 @@ Keys: Space pause · H hide the panel. Upload your own font with "or upload your
 | `js/hair.js` | Hair |
 | `js/materials.js` | Decay and Material |
 | `js/network.js` | Network |
+| `js/bridge.js` | Bridge |
 | `js/textcolony.js` | Colony |
 | `js/hypha.js` | How a tip turns (smooth arcs) |
 | `js/microscope.js` | Microscope lens |
