@@ -28,15 +28,6 @@
       prepare: (S) => S,
       create: (env, S) => createMaterialEngine(env, S, env.geo, "decay"),
     },
-    material: {
-      name: "Material",
-      about: "The letters are grown like mycelium bricks: the fungus starts from a few points in each letter and grows through it as dense white felt until the form is full, with a fuzzy skin, then compacts into a solid object.",
-      input: "word",
-      defaults: { density: 0.6, spread: 0.5, extra: 0.4, life: 0.4 },
-      sliders: [slider("density", "Density"), slider("spread", "Growth speed"), slider("extra", "Fuzz")],
-      prepare: (S) => S,
-      create: (env, S) => createMaterialEngine(env, S, env.geo, "material"),
-    },
     network: {
       name: "Network",
       about: "No type: spores germinate on a blank page and the mycelium spreads, branches and fuses until the page is one network. Then it stays alive: messages ripple through the threads, splitting at every fork. Hover or click to send one.",
@@ -63,6 +54,15 @@
       sliders: [slider("density", "Branching"), slider("spread", "Spread"), slider("extra", "Word size")],
       prepare: (S) => S,
       create: (env, S) => createTextColonyEngine(env, S),
+    },
+    compare: {
+      name: "Mycelium × AI",
+      about: "Your word grown two ways. Left, mycelium: threads spread in every direction, branch and fuse, and messages travel slowly hop by hop. Right, AI: the letters feed layers that narrow to one answer, and a signal rises in one pass. On both sides the routes that are used thicken and the rest fade. Click a thread to cut it: the mycelium reroutes and regrows, the AI pathway goes dark and its answer dims. Key: hypha ↔ connection · nutrient ↔ signal · thickening ↔ training · mushroom ↔ output · mycelium shares, AI predicts.",
+      input: "word",
+      defaults: { density: 0.5, spread: 0.6, extra: 0.5, life: 0.5 },
+      sliders: [slider("density", "Connections"), slider("spread", "Use"), slider("extra", "Speed")],
+      prepare: (S) => S,
+      create: (env, S) => createCompareEngine(env, S),
     },
   };
 

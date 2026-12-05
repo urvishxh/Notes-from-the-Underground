@@ -14,9 +14,9 @@ Pick a **look** at the top, type your word (or, in Colony, a paragraph), choose 
 |---|---|---|
 | **Hair** | Letters woven from fine hyphae; the web keeps growing out over the page, breathing and swaying, and messages light the threads. Hover or click to send a message. | Density · Spread over the page · Life |
 | **Decay** | A full life cycle: hyphae digest the solid letters into mycelium structures, strands spread over the page, then retreat back to where they began, and what is left decomposes into the page. | Spores · Appetite · Spread over the page |
-| **Material** | The letters grow like mycelium bricks: from a few points the fungus fills each letter as white felt, with a fuzzy skin, then compacts into a solid object. | Density · Growth speed · Fuzz |
 | **Network** | No type: spores germinate on a blank page and the mycelium spreads, branches and fuses into one network, then stays alive as messages ripple through the threads. Hover or click to send one. | Spores · Branching · Messages |
 | **Fruiting** | No type: the network beneath a mushroom. Thick cords fan out and sink from one point under the soil, feathery tufts burst out along them, and fine threads search down the page. Then a mushroom forms above, and food flows up the threads to feed it. Click a thread to send some. Best on 9:16. | Cords · Feathering · Reach |
+| **Mycelium × AI** | Your word grown two ways, side by side: mycelium (threads spread every way, branch, fuse; messages travel hop by hop) and AI (letters feed layers narrowing to one answer; a signal rises in one pass). Used routes thicken on both sides. Click to cut a thread: the mycelium reroutes and regrows, the AI pathway goes dark. A message crosses from the mycelium into the AI every so often. | Connections · Use · Speed |
 | **Colony** | Your paragraph grown by the rules of mycelium: threads of text germinate from one spore, grow only at their tips, branch (each branch carries on with the next word, also further back along a thread), avoid each other, fuse when they meet, and spread outward. Click to drop a new spore. | Branching · Spread · Word size |
 
 
@@ -35,9 +35,10 @@ Keys: Space pause · H hide the panel. Upload your own font with "or upload your
 | `js/app.js` | The five looks (the `LOOKS` object: description, sliders, defaults), canvas loop, microscope, export |
 | `js/geometry.js` | Turns the word and font into the shape the mycelium grows in |
 | `js/hair.js` | Hair |
-| `js/materials.js` | Decay and Material |
+| `js/materials.js` | Decay |
 | `js/network.js` | Network |
 | `js/fruiting.js` | Fruiting |
+| `js/compare.js` | Mycelium × AI |
 | `js/textcolony.js` | Colony |
 | `js/hypha.js` | How a tip turns (smooth arcs) |
 | `js/microscope.js` | Microscope lens |
