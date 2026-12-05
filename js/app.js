@@ -46,15 +46,6 @@
       prepare: (S) => S,
       create: (env, S) => createNetworkLiveEngine(env, S),
     },
-    bridge: {
-      name: "Bridge",
-      about: "Two words, two trees. Each word grows a branching tree of hyphae on its own side; then fine, cottony strands reach across the gap from both trees and fuse into one woven bridge. Light runs from one word, across the bridge, into the other. Click to send messages.",
-      input: "pair",
-      defaults: { density: 0.5, spread: 0.6, extra: 0.6, life: 0.6 },
-      sliders: [slider("density", "Branching"), slider("spread", "Bridge"), slider("extra", "Messages")],
-      prepare: (S) => S,
-      create: (env, S) => createBridgeEngine(env, S, env.geo, env.countA),
-    },
     colony: {
       name: "Colony",
       about: "Your paragraph grows by the rules of mycelium: threads of words germinate from one spore, grow only at their tips, branch (each branch carries on with the next word), avoid each other, fuse when they meet, and spread outward as a ring. Click to drop a new spore.",
