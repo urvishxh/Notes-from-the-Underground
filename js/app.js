@@ -55,15 +55,6 @@
       prepare: (S) => S,
       create: (env, S) => createTextColonyEngine(env, S),
     },
-    compare: {
-      name: "Mycelium × AI",
-      about: "Your word grown two ways. Left, mycelium: threads spread in every direction, branch and fuse, and messages travel slowly hop by hop. Right, AI: the letters feed layers that narrow to one answer, and a signal rises in one pass. On both sides the routes that are used thicken and the rest fade. Click a thread to cut it: the mycelium reroutes and regrows, the AI pathway goes dark and its answer dims. Key: hypha ↔ connection · nutrient ↔ signal · thickening ↔ training · mushroom ↔ output · mycelium shares, AI predicts.",
-      input: "word",
-      defaults: { density: 0.5, spread: 0.6, extra: 0.5, life: 0.5 },
-      sliders: [slider("density", "Connections"), slider("spread", "Use"), slider("extra", "Speed")],
-      prepare: (S) => S,
-      create: (env, S) => createCompareEngine(env, S),
-    },
   };
 
   // ---------- state ----------
